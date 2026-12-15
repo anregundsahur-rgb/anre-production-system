@@ -1,17 +1,24 @@
 # Anre production system
 
-A Claude plugin that makes Ovia **soap opera** ads from a script. More formats come later.
+A Claude plugin that makes Ovia ads from a script.
+
+| Type | You get |
+|---|---|
+| `/ovia-ad:soap` | a soap opera ad |
+| `/ovia-ad:pixar` | a 3D animated ad: acted, narrated, or silent clips for a song |
+| `/ovia-ad:ugc` | a talk-to-camera phone ad |
 
 ## Install (once)
-In Claude Code:
+**Claude desktop app:** Settings, Plugins, Add, Add marketplace. Paste `anregundsahur-rgb/anre-production-system`, leave the token box empty, press Sync. Then install **ovia-ad**.
+
+**Claude Code in a terminal:**
 1. `/plugin marketplace add anregundsahur-rgb/anre-production-system`
 2. `/plugin install ovia-ad@anre-production-system`
-3. Type `/ovia-ad:soap`. The first time, Claude shows you a file called `KIE_KEY.txt`. Paste your own Kie key in it. Never paste it in the chat.
 
-You need Python 3.9 or newer (python.org) and access to this private repo.
+You need Python 3.9 or newer (python.org) and your own Kie key. The first time you make an ad, Claude shows you a file called `KIE_KEY.txt` on your computer. Paste your key in it. Never paste it in the chat, and never put it in this repo.
 
 ## Make an ad
-Type `/ovia-ad:soap` and paste the script. You say yes twice: to the director's script, then to the cast. You get one body file and each hook as its own file, in `OviaAds/<batch>/deliver`.
+Type the command for your format and paste the script. You say yes twice: to the director's script, then to the cast. You get one body file and each hook as its own file, in `OviaAds/<batch>/deliver`. A narrated ad also gives you the voice as its own file.
 
 ## Good to know
 - Every take is rendered once. Name what is wrong and only that take is redone.
@@ -20,6 +27,8 @@ Type `/ovia-ad:soap` and paste the script. You say yes twice: to the director's 
 - Nobody checks the takes before you. Watch everything before it goes out.
 
 ## Change a rule (Anre)
-Edit the files in `plugins/ovia-ad/skills/soap`, raise `version` in `plugins/ovia-ad/.claude-plugin/plugin.json`, push. The team gets it when their plugin updates.
+- For every format: `plugins/ovia-ad/shared`. For one format: `plugins/ovia-ad/skills/<soap, pixar or ugc>`.
+- Raise `version` in `plugins/ovia-ad/.claude-plugin/plugin.json` and push. The team gets it when their plugin updates.
+- This repo is public. No keys, no unreleased scripts.
 
 Test without spending credits: `python3 plugins/ovia-ad/tests/test_engine.py`

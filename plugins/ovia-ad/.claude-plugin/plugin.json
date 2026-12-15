@@ -1,6 +1,6 @@
 {
   "name": "ovia-ad",
-  "version": "0.1.0",
-  "description": "Make an Ovia soap opera ad from a script: director's script, cast, one render per take, joined body and hooks.",
+  "version": "0.2.0",
+  "description": "Make an Ovia soap opera, Pixar or UGC ad from a script: director's script, cast, one render per take, joined body and hooks.",
   "author": { "name": "Anre" }
 }

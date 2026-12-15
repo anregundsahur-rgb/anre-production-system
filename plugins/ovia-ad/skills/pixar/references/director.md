@@ -1,0 +1,56 @@
+# Pixar director's script
+
+Premium 3D animated film. The base is soap opera drama, **pushed more exaggerated**. The writer's words stay unchanged.
+
+## 1. Break every line into shots
+- A new shot about every 2 to 2.5 seconds: about 6 shots in 15 seconds. Every shot shows one clear action that acts the line out literally.
+- One clip = 8 to 15 seconds in one prompt, hard cuts inside, at most 3 or 4 places. Each hook is its own clip or clips, the CTA too.
+- The hook puts the stakes, the promise and the pink cup in the first 10 seconds.
+- A time jump is shown in the picture (other clothes, other light) or on a black card between clips. Her clothes change by day.
+
+## 2. Acting
+- Big and readable: tears that fall, a chin that quivers, a jaw that drops, a full double-take. Never a mild expression.
+- **Medium and full shots carry the scenes** and SHOW the body, before and after. Close-ups only at the peaks, about 1 shot in 5. Between them, hands and props: a ring that will not fit, a trembling spoon.
+- Listeners stay alive: they blink, breathe, react.
+- The villain is attractive and truly a villain. Whoever asks about the drink, or is handed it, is clearly overweight.
+
+## 3. The body
+- **Before: very heavy**, about 230 pounds, double chin, big belly, in every early clip she is in.
+- **After: extreme.** Thin, about 125 pounds, US size 2 to 4, glamorous, younger, restyled: another silhouette even in a thumbnail, shown in medium and full shots. Say in the prompt which one she is, and that the other body is a failed take.
+- The reveal: the villain freezes, stares and walks to her mesmerized; the others stare too. Only then her line.
+- "You were bigger than me" gets a flashback shot of her at the old size.
+
+## 4. Camera
+- Smooth and fluid on every shot; the mood picks the move. A short push-in or drift on a hurt; a whip, crash-in or orbit on a shock or a joke.
+- Write the lens, the height and the move: "28 mm lens, low on the drive, craning up the steps". Two neighbouring shots never share an angle or a move, also from one clip to the next.
+- **Object transitions**: end a scene pushing into an object (the pink cup, a door, a phone screen) until it fills the frame, and start the next one pulling back out of a matching one.
+- **Bullet time** on the one or two biggest beats: "time is frozen, everything holds mid-motion, the camera arcs 180 degrees around her".
+- Never write "slow" for camera or acting; it makes the clip look laggy. Say how far: "a steady push-in, half a step".
+- Light: bright and motivated, faces brightest. Dark blue at the lowest point, gold at the payoff.
+
+## 5. The three styles
+**Acted.** Dialogue as `NAME (voice, how): "line"`, one speaker per line, each line once, the named person on camera. At most about 2.5 words a second.
+
+**Narrated.** The narrator is recorded on their own, and every clip is silent: no quoted lines, "Nobody speaks; mouths stay closed."
+1. Put the narrator's words in `prompts/VO_BODY.txt` (and one per hook), plain text, no names or notes, numbers written the way they are said. At most 4,500 letters a file.
+2. In `batch.json`: `"narration": [{"key": "VO_BODY", "for": "body", "voice": "Brian", "speed": 1.0}, {"key": "VO_H1", "for": "Hook1_Name", "voice": "Brian"}]`. Voices: Brian (deep man), Sarah, Matilda, Jessica, Laura (women).
+3. Right after the yes to the director's script, run `voice BATCH`. It prints how long the narration is next to how long the clips are. Set the clips' seconds so the clips are a little longer, run `check`, then show the cast.
+4. `join` gives the silent body and the narration as separate files. The editor lays the voice on.
+A character may still talk on camera in a narrated ad; then that line is acted, not narrated.
+
+**Song.** Anre makes the music. Never ask for the song. Every clip is silent: 2 or 3 shots for each sung phrase that act the words out literally. Put the sung lines of that clip in its SCENE line inside single quotes, word for word, so the check can see that no line was forgotten.
+
+## 6. The clip prompt: these blocks, in this order
+1. "A scene from a premium 3D animated feature film. 15 seconds, 6 shots with hard cuts between them. Vertical 9:16."
+2. **REFERENCES**: `Image1 is ...` to `ImageN is ...`, in the same order as `refs`. Place: "keep its layout, materials and light; it has no people in it". Person: who, body, clothes, "its large portrait is the only face; the blank-faced figures show the body, hair and clothes; the grey studio of the sheet never appears".
+3. **SCENE**: what happens and the feeling.
+4. **CHARACTERS**: how each one behaves here.
+5. **LOOK** and **ANIMATION**: copy both blocks from the example as they are.
+6. **CAMERA** and **LIGHT**.
+7. **The shots**: `0.0s to 2.5s, SHOT 1: ...` then `2.5s: hard cut.` Each: who, where, the action, then `Camera: lens, height, move.`
+8. **SOUND**: the named sounds. Silent clip: "Nobody speaks, sings or talks aloud; mouths stay closed. No music, no voice-over."
+9. **PHYSICS**: real weight, two hands with five fingers each, every prop stays one object.
+10. **RULES**: "Everyone is fully dressed. No subtitles, no captions, no on-screen text, no numbers, no logos, no watermark." When the product is shown, the only writing is its real print.
+
+## 7. CTA
+She talks to the viewer, framed like a phone video, not cinema. Add a clip from her own eyes of the pink drink being made in the same room: pink powder, ice water, lid, green straw.

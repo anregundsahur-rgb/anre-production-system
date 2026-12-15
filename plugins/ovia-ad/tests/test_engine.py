@@ -41,7 +41,7 @@ class T(unittest.TestCase):
         T.n += 1; s.b = f"B{T.n}"; s.k = Kie(); ov.req = s.k.req
         def dl(url, out):
             if s.k.down: raise ov.Unsure("the download failed")
-            Path(out).parent.mkdir(exist_ok=True); shutil.copy2(CLIP if str(out).endswith("mp4") else PNG, out)
+            Path(out).parent.mkdir(exist_ok=True); shutil.copy2(CLIP if str(out).endswith(("mp4", "mp3")) else PNG, out)
         ov.download = dl
         s.run_("new", s.b, "--name", "BATCH#1 Test"); s.d = TMP / s.b
         (s.d / "script.txt").write_text(SCRIPT); (s.d / "director_script.md").write_text("plan")
@@ -106,16 +106,63 @@ class T(unittest.TestCase):
         def bad(text, want, sec=2):
             (s.d / "prompts" / "LT1.txt").write_text(text); s.cfg["takes"][1]["seconds"] = sec; s.save(); s.assertEqual(s.run_("check", s.b), 1, s.out); s.assertIn(want, s.out)
         bad(PROMPT.replace("You left", "You dumped"), "not word for word"); bad(PROMPT.replace("voice-over, lips closed", "voice-over"), "lips closed")
-        bad(PROMPT.replace("Image2", "Image3"), "Image3"); bad(PROMPT, "2 to 45", 46); bad(PROMPT.replace("at 1s", "at 9s"), "HARD CUT")
+        bad(PROMPT.replace("Image2", "Image3"), "Image3"); bad(PROMPT, "2 to 45", 46); bad(PROMPT.replace("at 1s", "at 9s"), "cut times")
     def test_missing_line_is_flagged(s):
         (s.d / "script.txt").write_text(SCRIPT + "\nDANA: Nobody said this one."); s.assertEqual(s.run_("check", s.b), 0); s.assertIn("Nobody said this one", s.out)
     def test_locked_example_parses(s):
         t = (Path(ov.__file__).parent.parent / "skills/soap/references/example-long-take.txt").read_text(encoding="utf-8")
         l = ov.spoken(t); s.assertIn("What the hell happened to my wife?", l[-1]); s.assertGreater(len(l), 12)
-    def test_plugin_refs_exist(s):
+    def test_files_the_skills_name_exist(s):
         import re
-        t = (Path(ov.__file__).parent.parent / "skills/soap/references/director.md").read_text(encoding="utf-8")
-        for r in set(re.findall(r"plugin:[A-Z_]+\.png", t)): s.assertTrue(ov.ref_path(s.b, r).exists(), r)
+        root = Path(ov.__file__).parent.parent; t = "".join(f.read_text(encoding="utf-8") for f in root.rglob("*.md"))
+        found = set(re.findall(r"plugin:[A-Z_]+\.png", t)); s.assertGreater(len(found), 5)
+        for r in found: s.assertTrue(ov.ref_path(s.b, r).exists(), r)
+        for r in set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`\s]+)", t)): s.assertTrue((root / r).exists(), r)
+    def test_no_key_in_the_repo(s):
+        import re
+        for f in Path(ov.__file__).resolve().parents[3].rglob("*"):
+            if f.is_file() and ".git" not in f.parts and f.suffix in (".md", ".py", ".json", ".txt", ""):
+                t = f.read_text(encoding="utf-8", errors="replace")
+                s.assertNotRegex(t, r"(?i)(?<![0-9a-f])[0-9a-f]{32}(?![0-9a-f])", f.name); s.assertNotRegex(t, r"KIE_API_KEY=[A-Za-z0-9]{8}", f.name); s.assertNotEqual(f.name, "KIE_KEY.txt")
+    def pixar(s, style, script, prompt, **more):
+        s.cfg.update(format="pixar", style=style, **more); s.save(); (s.d / "script.txt").write_text(script); (s.d / "prompts" / "LT1.txt").write_text(prompt); (s.d / "prompts" / "H1.txt").write_text(prompt)
+    def test_new_formats(s):
+        s.assertEqual(s.run_("new", "PX", "--format", "pixar"), 0); s.assertEqual(json.loads((TMP / "PX" / "batch.json").read_text())["format"], "pixar")
+        s.run_("check", "PX"); s.assertIn("acted, narrated or song", s.out)
+        s.cfg["format"] = "opera"; s.save(); s.assertEqual(s.run_("check", s.b), 1); s.assertIn("must be one of", s.out)
+    def test_song_is_silent_and_complete(s):
+        s.pixar("song", "Verse 1:\nI hold my breath,\nto tie my shoes.\nNobody filmed this.", "Image1 is a room. SCENE: Sung: 'I hold my breath, to tie my shoes.'\n0.0s to 1.0s, SHOT 1: wide.\n1.0s: hard cut.")
+        s.assertEqual(s.run_("check", s.b), 0, s.out); s.assertIn("Nobody filmed this", s.out); s.assertNotIn("hold my breath", s.out); s.assertNotIn("Verse", s.out)
+        s.pixar("song", "I sing.", 'Image1. DANA (sad): "I sing."'); s.assertEqual(s.run_("check", s.b), 1); s.assertIn("song clip is silent", s.out)
+    def test_narrated_run(s):
+        s.pixar("narrated", "I was tired. Then I was not.", "Image1 is a room. Nobody speaks.", narration=[{"key": "VO_BODY"}, {"key": "VO_H1", "for": "Hook1_Altar", "voice": "Sarah"}])
+        (s.d / "prompts" / "VO_BODY.txt").write_text("I was tired. Then I was not."); (s.d / "prompts" / "VO_H1.txt").write_text("I was tired.")
+        s.assertEqual(s.run_("check", s.b), 0, s.out); s.assertEqual(s.run_("voice", s.b), 1, "no yes, no voice"); s.ready()
+        s.assertEqual(s.run_("render", s.b), 1); s.assertIn("Run voice first", s.out); s.assertEqual(s.k.jobs, [])
+        s.assertEqual(s.run_("voice", s.b), 0, s.out); s.assertIn("body: narration 2.0 s, clips 4 s", s.out); s.assertEqual({j["input"]["voice"] for j in s.k.jobs}, {ov.VOICES["Brian"], ov.VOICES["Sarah"]})
+        s.run_("voice", s.b); s.assertEqual(len(s.k.jobs), 2, "never paid twice"); s.assertEqual(s.run_("render", s.b), 0, s.out); s.assertEqual(s.run_("join", s.b), 0, s.out)
+        s.assertEqual(sorted(p.name for p in (s.d / "deliver").glob("*.mp3")), ["BATCH#1_Test_VO_BODY.mp3", "BATCH#1_Test_VO_H1.mp3"])
+        s.assertEqual(s.run_("fix", s.b, "VO_H1", "--note", "warmer"), 0, s.out); s.assertEqual(s.run_("status", s.b), 0, s.out); s.assertIn("VO_H1", s.out)
+    def test_narrator_not_in_the_clip(s):
+        s.pixar("narrated", SCRIPT, PROMPT, narration=[{"key": "VO_BODY", "voice": "Bob"}]); (s.d / "prompts" / "VO_BODY.txt").write_text("I quit.")
+        s.assertEqual(s.run_("check", s.b), 1); s.assertIn("Take the voice-over line out", s.out); s.assertIn("voice must be one of", s.out)
+    def test_ugc(s):
+        s.cfg["format"] = "ugc"; s.save(); (s.d / "script.txt").write_text("HOOK 1: You left.\nBody:\nI quit. Link below.")
+        for k in ("H1", "LT1"): (s.d / "prompts" / f"{k}.txt").write_text('Image1 is a room. She holds her own phone.\n(0-1s): DANA (hurt): "You left."\nJUMP CUT at 1s - (1-2s): DANA (sure): "I quit."')
+        s.assertEqual(s.run_("check", s.b), 0, s.out); s.assertIn("draws a phone", s.out); s.assertIn("Link below", s.out); s.assertNotIn('"You left', s.out)
+        (s.d / "prompts" / "LT1.txt").write_text('Image1\nJUMP CUT at 9s - (9-10s): DANA (sure): "I quit."'); s.assertEqual(s.run_("check", s.b), 1); s.assertIn("cut times", s.out)
+    def test_each_ad_has_its_own_cap_in_the_guard(s):
+        s.ready(); seen = []; guard.charge = lambda m, i: seen.append(guard.batch_of())
+        try: s.run_("render", s.b); s.assertEqual(seen, [s.b, s.b])
+        finally: guard.charge = lambda m, i: None
+    def test_new_examples_parse(s):
+        root = Path(ov.__file__).parent.parent / "skills"
+        a = (root / "pixar/references/example-acted.txt").read_text(encoding="utf-8"); s.assertEqual(len(ov.spoken(a)), 3)
+        s.assertEqual(ov.spoken((root / "pixar/references/example-silent.txt").read_text(encoding="utf-8")), [])
+        u = ov.spoken((root / "ugc/references/example-long-take.txt").read_text(encoding="utf-8")); s.assertIn("Not this time.", u)
+        s.cfg["format"], s.cfg["style"] = "pixar", "acted"; s.cfg["takes"] = [{"key": "LT1", "seconds": 14, "refs": ["cast/DANA.png"] * 5}]; s.cfg["body"], s.cfg["hooks"] = ["LT1"], {}; s.save()
+        (s.d / "prompts" / "LT1.txt").write_text(a, encoding="utf-8"); (s.d / "script.txt").write_text("\n".join(f"X: {x}" for x in ov.spoken(a)))
+        s.assertEqual(s.run_("check", s.b), 0, s.out); s.assertNotIn("look", s.out)
     def test_bad_names(s):
         s.assertEqual(s.run_("new", "../evil"), 1); s.assertEqual(s.run_("new", s.b), 1)
 

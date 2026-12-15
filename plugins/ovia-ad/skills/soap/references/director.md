@@ -25,11 +25,8 @@ The script says what happens. The director's script says exactly how it is filme
 - Dialogue is acted on camera, one speaker per line, each line once.
 - **Voice-over plays over the picture and nobody's lips move.** Write it as `NAME (voice-over, lips closed): "line"`, over hands, a back, a wide or an object. Never over a shot where she faces the camera talking.
 
-## 4. The product
-- **Pink drink**: tall clear plastic cup, flat clear lid, dark green straw, translucent red-pink iced drink. No logo, never a glass. Reference `plugin:PINK_DRINK_LOCK.png`; say "take only the cup and the drink; the hand, bracelet and wall of that image do not appear".
-- **Dry Ovia powder is PINK** in every pour, stick and spoon shot. Write "pink powder".
-- **Show the real product** with `plugin:STICK_FRONT_NO_TEAR.png`, `plugin:STICK_FRONT_TORN.png`, `plugin:STICK_BACK_NO_TEAR.png`, `plugin:JAR_FRONT.png`, `plugin:JAR_OPEN_WITH_STICK_CLEAN.png`. `plugin:DETAILS_STICK_FRONT.png` and `plugin:DETAILS_JAR_LABEL.png` are for clear print only.
-- **Hands really hold things.** "The cup stands flat on the counter, one hand wrapped around its side." "Her whole hand wraps the middle of the cup, four fingers in front, thumb behind."
+## 4. The product, the wording and the files
+Read `shared/product-and-files.md`.
 
 ## 5. The take prompt: these blocks, in this order
 Model to follow: `example-long-take.txt`, a take Anre locked as the standard.
@@ -46,35 +43,3 @@ Model to follow: `example-long-take.txt`, a take Anre locked as the standard.
 10. **Order**: "Each line is spoken once, by the person named, in this order. No line is repeated, added or left out. Lips move only while their own line is spoken."
 11. **Style**: real live-action American TV soap opera, natural colour, true skin with pores, shallow depth of field. "Two hands with five fingers each. No subtitles, no captions, no on-screen text, no logos, no watermark."
 12. **Audio**: only the lines, breaths and named sounds. "Lip sync is exact. No music, score or drone. No narration." (Leave out "no narration" when the take has a voice-over.)
-
-Wording that matters:
-- Write every spoken line exactly as `NAME (how): "line"` with straight quotes. The check reads those lines against the script.
-- Never write "slow" for a camera or body move. Name the move and how far it goes.
-- Hard words keep their real spelling inside the quote, with a note right after it: `She says Estrogen clearly, ESS-tro-jen.` / `She says yerba mate as two clear words, YER-bah MAH-tay.` For serotonin use this locked note, word for word: `Pronunciation: serotonin is the brain chemical, said slowly and clearly in four syllables like the words Sarah, toe, nin run together, stress on TOE, the second vowel a clear oh sound, never serotinin.`
-- No hyphen inside a spoken term: write `GLP one` and `five HTP` in the quote.
-- No readable numbers on clocks or screens.
-
-## 6. batch.json
-```json
-{
-  "name": "BATCH#1530_LeftAtTheAltar",
-  "format": "soap",
-  "cast": [
-    {"key": "KITCHEN", "aspect": "9:16", "refs": []},
-    {"key": "DANA_FACE", "aspect": "3:4", "refs": ["refs/dana_clothes.png"]},
-    {"key": "DANA", "aspect": "16:9", "refs": ["cast/DANA_FACE.png", "refs/dana_clothes.png"]}
-  ],
-  "takes": [
-    {"key": "H1", "seconds": 15, "refs": ["cast/KITCHEN.png", "cast/DANA.png"]},
-    {"key": "LT1", "seconds": 45, "refs": ["cast/KITCHEN.png", "cast/DANA.png", "plugin:PINK_DRINK_LOCK.png"]}
-  ],
-  "body": [{"card": "TWO MONTHS AGO"}, "LT1"],
-  "hooks": {"Hook1_Altar": ["H1"]}
-}
-```
-- Every cast item and every take has its prompt in `prompts/<KEY>.txt`.
-- `refs` order is the Image1, Image2 ... order in that prompt.
-- A hook holds only its own take and its own cards, never the body.
-
-## 7. director_script.md
-Title, then one table row per take (`| Take | Sec | Places | People | What we see |`), the cards and where they go, and the order of the body and hooks. This is what the editor says yes to.

@@ -1,0 +1,22 @@
+A scene from a premium 3D animated feature film. 15 seconds, 6 shots with hard cuts between them. Vertical 9:16.
+REFERENCES: Image1 is DANA'S KITCHEN, sage-green cabinets, a butcher-block island, a cream fridge, a window over the sink: keep its layout, materials and light; it has no people in it. Image2 is a character sheet of DANA at the start, a HEAVY white woman of 50, about 230 pounds: a big round belly, heavy soft arms, a full face with a deep double chin, green eyes, copper-auburn hair in a loose low ponytail; a heather-blue T-shirt and black leggings. A slim or average body on her is a failed take. Its large portrait is the only face; the blank-faced figures show the body, hair and clothes; the grey studio of the sheet never appears. Image3 is DANA'S BEDROOM, a tall mirror beside an open closet: keep its layout, materials and light; it has no people in it.
+SCENE: Sung: 'I hold my breath to tie my shoes. The birthday dress still has its tags. At nine o'clock the fridge light knows my name.' Funny first, then it hurts.
+CHARACTERS: Heavy DANA, warm and proud, always pretending she is fine; the pretending slips in the last shot.
+LOOK: cinematic 3D animation from a premium feature film, Pixar 3D animated film texture, large expressive Pixar-style eyes, stylised subsurface skin, groomed hair strands, cloth with real weight, soft global-illumination bounce light, warm practical lights, shallow depth of field. Disney character-animation performance style: limb movements and reactions exaggerated and easy to read, every gesture anticipated and followed through, faces squash and stretch on big emotions.
+ANIMATION: feature-film character animation: clear staging, readable silhouettes, anticipation before every action, follow-through on hair and cloth, big readable reactions that squash and stretch. Real-time speed; every shot starts already in motion.
+CAMERA: smooth, fluid, mood-led moves with eased starts and stops; a different angle and lens on every shot, never the same framing twice in a row.
+LIGHT: bright morning light in the first two places; only the blue-white fridge light in the last two shots; faces always the brightest thing in frame with a catchlight in every eye.
+0.0s to 2.5s, SHOT 1: DANA'S KITCHEN: heavy DANA sits on a chair, puffs her cheeks full of air and dives for her shoelace past her belly, her face turning pink. Camera: 28 mm lens, at floor level by the shoe, craning up to her face.
+2.5s: hard cut.
+2.5s to 4.5s, SHOT 2: The lace snaps in her fingers; she springs back upright and the whole chair hops. Camera: 35 mm lens, medium from the side, a short crash-in on the hop.
+4.5s: hard cut.
+4.5s to 7.5s, SHOT 3: DANA'S BEDROOM: she holds a red dress on its hanger in front of her at the mirror; the dress covers barely half of her; its blank paper tag spins. Camera: 40 mm lens, an eighth of an orbit from the mirror side.
+7.5s: hard cut.
+7.5s to 10.0s, SHOT 4: Her hand hangs the dress back at the far end of the closet and slides the door shut on it, until the dark door fills the frame. Camera: 50 mm lens, pushing into the door.
+10.0s: hard cut.
+10.0s to 12.5s, SHOT 5: Out of the dark: the fridge door opens and its cold light falls on heavy DANA in the night kitchen, hair loose, eyes lowered. Camera: 24 mm lens, from inside the fridge, pulling back one step.
+12.5s: hard cut.
+12.5s to 15.0s, SHOT 6: Full shot from behind: her big soft silhouette in the bright fridge light, shoulders sinking; one tear falls and catches the light. Camera: 35 mm lens, eye height, drifting left and down.
+SOUND: room sound and effects only: a puff of breath, the lace snapping, the hanger, the fridge hum. Nobody speaks, sings or talks aloud; mouths stay closed. No music, no voice-over.
+PHYSICS: everything keeps its size and obeys real weight. Exactly two hands with five fingers each on every person. Every prop stays one object and never melts, doubles or passes through a hand.
+RULES: Everyone is fully dressed in every shot. No subtitles, no captions, no on-screen text, no numbers, no logos, no watermark.

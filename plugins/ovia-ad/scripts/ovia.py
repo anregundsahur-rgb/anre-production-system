@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""ovia.py - the engine behind /ovia-ad:soap. Runs on Mac and Windows, Python 3.9+, standard library only (the join also uses Pillow + ffmpeg).
+"""ovia.py - the engine behind /ovia-ad:soap, /ovia-ad:pixar and /ovia-ad:ugc. Runs on Mac and Windows, Python 3.9+, standard library only (the join also uses Pillow + ffmpeg).
 
   setup                       make the work folder, the key file and the private Python for the join
-  new BATCH [--name NAME]     make the batch folder
+  new BATCH [--format soap|pixar|ugc] [--name NAME]   make the batch folder
   check BATCH                 check prompts against the script; spends nothing
   approve BATCH script|cast   record the editor's yes (only after they said it)
   cast BATCH                  make the missing character sheets and places
+  voice BATCH                 make the narration files (narrated ads only)
   render BATCH [KEY ...]      make the missing takes, all at the same time, ONE generation each
   fix BATCH KEY --note "..."  one new generation of one take or cast image, after the prompt was edited
   join BATCH                  body + one file per hook, whole takes in script order
@@ -19,9 +20,12 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HOME = Path(os.environ.get("OVIA_ADS_HOME") or Path.home() / "OviaAds")
-VIDEO, IMAGE = "happywan/video-prime", "nano-banana-2-1"
+VIDEO, IMAGE, SPEECH = "happywan/video-prime", "nano-banana-2-1", "elevenlabs/text-to-speech-multilingual-v2"
+VOICES = {"Brian": "nPczCjzI2devNBz1zQrb", "Matilda": "XrExE9yKIg1WjnnlVkGX", "Jessica": "cgSgspJ2msm6clMCkdW9", "Sarah": "EXAVITQu4vr4xnSDxMaL", "Laura": "FGY2WhTYpPnrIDTdsKH5"}
+FORMATS, PIXAR_STYLES = ("soap", "pixar", "ugc"), ("acted", "narrated", "song")
 RATE = 47                 # Kie credits per second of 720P video, measured 2026-12-15
 STILL = 20                # Kie credits per image, rough
+SPEECH_CHARS = 4500       # longest text for one narration file; counted as STILL credits per 1,000 letters, rough
 BATCH_CAP, TOTAL_CAP = 22000, 500000   # 22,000 credits = $100
 MAX_SEC, WPS_WARN, WPS_MAX = 45, 2.5, 2.9
 PARALLEL = 6
@@ -99,9 +103,10 @@ def upload(path):
             if i == 2: raise Refused(f"upload of {Path(path).name} failed: {str(e)[:150]}")
             time.sleep(5 * (i + 1))
 
-def create(model, inp):
+def create(batch, model, inp):
     try:
         import kieguard              # only on Anre's Mac: his own credit guard counts these jobs too
+        kieguard.batch_of = lambda: batch      # each ad has its own $100 there too; everything still counts in his total
         rid = kieguard.charge(model, inp)
     except ImportError: kieguard = rid = None
     except SystemExit as e: raise Refused(str(e))
@@ -147,8 +152,9 @@ def load(batch):
     if not f.exists(): raise Stop(f"No batch {batch} yet. Run: new {batch}")
     try: b = json.loads(f.read_text(encoding="utf-8"))
     except ValueError as e: raise Stop(f"batch.json is not valid: {e}")
-    for k, d in (("cast", []), ("takes", []), ("body", []), ("hooks", {})): b.setdefault(k, d)
-    keys = [x.get("key", "") for x in b["cast"] + b["takes"]]
+    for k, d in (("format", "soap"), ("cast", []), ("takes", []), ("narration", []), ("body", []), ("hooks", {})): b.setdefault(k, d)
+    if b["format"] not in FORMATS: raise Stop(f"format in batch.json must be one of: {', '.join(FORMATS)}.")
+    keys = [x.get("key", "") for x in b["cast"] + b["takes"] + b["narration"]]
     for k in keys:
         if not re.fullmatch(r"[A-Za-z0-9_]{1,40}", k): raise Stop(f"Bad key in batch.json: {k!r}. Use letters, numbers and _.")
     if len(set(keys)) != len(keys): raise Stop("Two items in batch.json share the same key.")
@@ -186,60 +192,103 @@ def spoken(text):
     """Quoted text right after 'NAME (how): ' is spoken. Quotes anywhere else (a cut name, a pronunciation note) are not."""
     return [m.group(2) for m in re.finditer(r"(\([^()\"“]*\)|[A-Z][A-Z'. ]+)\s*:\s*[\"“]([^\"”]+)[\"”]", text)]
 
+def price(kind, item, text=""):
+    if kind == "take": return item["seconds"] * RATE
+    return STILL * -(-max(1, len(text)) // 1000) if kind == "voice" else STILL
+
+def sentences(script):
+    """Every sentence of a script that has no NAME: lines (songs, narration, UGC); headings and [notes] are left out."""
+    for line in script.splitlines():
+        line = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", line).strip()
+        if line.endswith(":") or re.match(r"(?i)\W*(batch|hooks?|body( copy)?|cta|scene|text|card|title|super|note|script|part|verse|chorus|bridge)\b[^.!?]{0,40}$", line): continue
+        line = re.sub(r"^(?:[A-Z][A-Z'. ]+|(?i:hook|cta|body|v\.?o\.?)\s*\d*)\s*:\s*", "", line)
+        for s in re.split(r"(?<=[.!?])\s+", line):
+            if words(s): yield s.strip()
+
 def checks(batch):
     b, bad, warn = load(batch), [], []
     if not b["takes"]: bad.append("batch.json has no takes.")
     sf = folder(batch) / "script.txt"; script = sf.read_text(encoding="utf-8") if sf.exists() else ""
     if not script.strip(): bad.append("script.txt is empty.")
-    flat, said = " " + " ".join(words(script)) + " ", []
+    flat, said, shown = " " + " ".join(words(script)) + " ", [], []
+    fmt, style = b["format"], b.get("style", "")
+    if fmt == "pixar" and style not in PIXAR_STYLES: bad.append("a Pixar batch needs \"style\" in batch.json: acted, narrated or song.")
+    silent = fmt == "pixar" and style == "song"
     for t in b["takes"]:
         k, sec = t["key"], t.get("seconds", 0)
         if not isinstance(sec, int) or not 2 <= sec <= MAX_SEC: bad.append(f"{k}: seconds must be a whole number from 2 to {MAX_SEC}."); continue
         try: p = prompt_text(batch, t)
         except OSError: bad.append(f"{k}: prompts/{k}.txt is missing."); continue
-        refs = t.get("refs", [])
+        shown.append(p); refs = t.get("refs", [])
+        if re.search(r"\bslow(ly)?\b(?![ -]motion)", re.sub(r"said slowly and clearly", "", p), re.I): warn.append(f"{k}: the word 'slow' makes the clip look laggy. Name the move and how far it goes.")
+        if fmt == "ugc" and re.search(r"\b(holds?|holding)\b[^.]{0,30}\bphone\b", p, re.I): warn.append(f"{k}: 'holding the phone' draws a phone in the picture. Say the picture is what the phone's camera sees.")
         if not refs: bad.append(f"{k}: no reference images.")
         made = {f"cast/{i['key']}.png" for i in b["cast"]}
         for r in refs:
             if r.replace("\\", "/") not in made and not ref_path(batch, r).exists(): bad.append(f"{k}: reference not found: {r}")
         top = max([int(n) for n in re.findall(r"\bImage\s?(\d+)", p)] or [0])
         if top > len(refs): bad.append(f"{k}: the prompt names Image{top} but only {len(refs)} references are listed.")
-        lines = spoken(p); said += lines; n = sum(len(words(x)) for x in lines)
+        lines = spoken(p); said += lines
+        if silent and lines: bad.append(f"{k}: a song clip is silent, but this prompt has a spoken line.")
+        if style == "narrated" and re.search(r"\([^()]*voice-?over[^()]*\)\s*:", p, re.I): bad.append(f"{k}: the narrator is recorded on their own. Take the voice-over line out of this clip.")
+        n = sum(len(words(x)) for x in lines)
         if n / sec > WPS_MAX: bad.append(f"{k}: {n} spoken words in {sec} s is too many. Split the take.")
         elif n / sec > WPS_WARN: warn.append(f"{k}: {n} spoken words in {sec} s is tight.")
         for x in lines:
             if " " + " ".join(words(x)) + " " not in flat: bad.append(f"{k}: not word for word in the script: \"{x[:90]}\"")
-        cuts = [float(x) for x in re.findall(r"HARD CUT at ([\d.]+)\s?s", p)]
-        for m in re.finditer(r"^(?:HARD CUT at [\d.]+\s?s\s*-\s*)?[^(\n]{0,40}\(([\d.]+)-([\d.]+)s\):(.*)$", p, re.M):
-            say, room = sum(len(words(x)) for x in spoken(m.group(3))), float(m.group(2)) - float(m.group(1))
-            if room > 0 and say / room > 3.4: warn.append(f"{k}: {say} words in the {m.group(1)}-{m.group(2)}s shot is rushed. Give it more time.")
-        if cuts != sorted(set(cuts)) or (cuts and cuts[-1] >= sec): bad.append(f"{k}: the HARD CUT times are out of order or past the end.")
+        cuts = [float(x) for x in re.findall(r"(?:HARD|JUMP) CUT at ([\d.]+)\s?s", p) or re.findall(r"^([\d.]+)\s?s: hard cut", p, re.M)]
+        for m in re.finditer(r"^(?:(?:HARD|JUMP) CUT at [\d.]+\s?s\s*-\s*)?(?:\(([\d.]+)-([\d.]+)s\):|([\d.]+)s to ([\d.]+)s, SHOT \d+:)(.*)$", p, re.M):
+            x0, x1 = m.group(1) or m.group(3), m.group(2) or m.group(4)
+            say, room = sum(len(words(x)) for x in spoken(m.group(5))), float(x1) - float(x0)
+            if room > 0 and say / room > 3.4: warn.append(f"{k}: {say} words in the {x0}-{x1}s shot is rushed. Give it more time.")
+        if cuts != sorted(set(cuts)) or (cuts and cuts[-1] >= sec): bad.append(f"{k}: the cut times are out of order or past the end.")
         for m in re.finditer(r"\(([^()]*voice-?over[^()]*)\)\s*:", p, re.I):
             if "lips closed" not in m.group(1).lower(): bad.append(f"{k}: a voice-over line does not say 'lips closed'.")
+    for v in b["narration"]:
+        k = v["key"]
+        try: p = prompt_text(batch, v)
+        except OSError: bad.append(f"{k}: prompts/{k}.txt is missing."); continue
+        shown.append(p)
+        if not 1 <= len(p) <= SPEECH_CHARS: bad.append(f"{k}: narration must be 1 to {SPEECH_CHARS:,} letters. Split it in two.")
+        if v.get("voice", "Brian") not in VOICES: bad.append(f"{k}: the voice must be one of: {', '.join(VOICES)}.")
+        if v.get("for", "body") not in ("body", *b["hooks"]): bad.append(f"{k}: \"for\" must be body or a hook name.")
+        for s in sentences(p):
+            if " " + " ".join(words(s)) + " " not in flat: warn.append(f"{k}: not word for word in the script: \"{s[:80]}\"")
+    if fmt == "pixar" and style == "narrated" and not b["narration"]: bad.append("a narrated ad needs \"narration\" in batch.json.")
+    if b["narration"] and not (fmt == "pixar" and style == "narrated"): bad.append("narration is only for a narrated Pixar ad.")
     allsaid = " " + " ".join(words(" ".join(said))) + " "
-    for m in re.finditer(r"^\W*([A-Z][A-Z'. ]+?)\s*(?:\([^)]*\))?\W{0,3}:\W{0,3}(.+)$", script, re.M):
-        if m.group(1).strip() in ("TEXT", "CARD", "SUPER", "TITLE", "HOOK", "SCENE", "NOTE"): continue
-        line = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", m.group(2))
-        for s in re.split(r"(?<=[.!?])\s+", line):
-            if words(s) and " " + " ".join(words(s)) + " " not in allsaid: warn.append(f"script line not in any take: {m.group(1).strip()}: \"{s.strip()[:80]}\"")
+    if fmt == "ugc" or style in ("narrated", "song"):
+        hay = allsaid if fmt == "ugc" else " " + " ".join(words(" ".join(shown))) + " "
+        for s in sentences(script):
+            if " " + " ".join(words(s)) + " " not in hay: warn.append(f"script line not in any take: \"{s[:80]}\"")
+    else:
+        for m in re.finditer(r"^\W*([A-Z][A-Z'. ]+?)\s*(?:\([^)]*\))?\W{0,3}:\W{0,3}(.+)$", script, re.M):
+            if m.group(1).strip() in ("TEXT", "CARD", "SUPER", "TITLE", "HOOK", "SCENE", "NOTE"): continue
+            line = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", m.group(2))
+            for s in re.split(r"(?<=[.!?])\s+", line):
+                if words(s) and " " + " ".join(words(s)) + " " not in allsaid: warn.append(f"script line not in any take: {m.group(1).strip()}: \"{s.strip()[:80]}\"")
     keys = {t["key"] for t in b["takes"]}; used = [x for x in b["body"] if isinstance(x, str)] + [x for v in b["hooks"].values() for x in v if isinstance(x, str)]
     for x in used:
         if x not in keys: bad.append(f"body/hooks name a take that does not exist: {x}")
     for x in sorted(keys - set(used)): warn.append(f"{x} is not in the body or any hook.")
     if not b["body"]: bad.append("batch.json has no body order.")
     c = db(); cap = cap_of(c, batch)
-    todo = sum(t["seconds"] * RATE for t in b["takes"] if isinstance(t.get("seconds"), int) and not latest(c, batch, "take", t["key"])) + sum(STILL for i in b["cast"] if not latest(c, batch, "cast", i["key"]))
+    todo = sum(t["seconds"] * RATE for t in b["takes"] if isinstance(t.get("seconds"), int) and not latest(c, batch, "take", t["key"])) + sum(STILL for i in b["cast"] if not latest(c, batch, "cast", i["key"])) + sum(voice_price(batch, v) for v in b["narration"] if not latest(c, batch, "voice", v["key"]))
     need = spent(c, batch) + todo; c.close()
     if todo and need > cap: bad.append(f"over budget: the whole plan needs about {need:,} Kie credits, the limit is {cap:,}. Shorten it by about {-(-(need - cap) // RATE)} seconds.")
     for x in b["body"] + [x for v in b["hooks"].values() for x in v]:
         if not isinstance(x, str) and not (isinstance(x, dict) and str(x.get("card", "")).strip()): bad.append(f"bad entry in body/hooks: {x}")
     return b, bad, warn
 
+def voice_price(batch, v):
+    try: return price("voice", v, prompt_text(batch, v))
+    except OSError: return STILL
+
 # ---------- paid work ----------
 def make(batch, kind, item, ver, note=""):
-    key = item["key"]; video = kind == "take"; ext = "mp4" if video else "png"
-    where = folder(batch) / ("takes" if video else "cast")
-    out = where / (f"{key}.{ext}" if not video else f"{key}_v{ver}.{ext}")
+    key = item["key"]; video, voice = kind == "take", kind == "voice"
+    where = folder(batch) / {"take": "takes", "voice": "narration", "cast": "cast"}[kind]
+    out = where / (f"{key}.png" if kind == "cast" else f"{key}_v{ver}.{'mp3' if voice else 'mp4'}")
     c = db(); row = c.execute("SELECT * FROM jobs WHERE batch=? AND kind=? AND key=? AND ver=?", (batch, kind, key, ver)).fetchone(); c.close()
     try:
         if row and row["state"] == "done" and Path(row["out"]).exists(): return key, "done", "already made"
@@ -249,12 +298,13 @@ def make(batch, kind, item, ver, note=""):
         else:
             text = prompt_text(batch, item)
             if video: inp = {"prompt": text, "reference_task_type": "reference", "resolution": "720P", "aspect_ratio": "9:16", "duration": item["seconds"], "audio": True}
+            elif voice: inp = {"text": text, "voice": VOICES[item.get("voice", "Brian")], "stability": 0.4, "similarity_boost": 0.75, "style": 0.3, "speed": item.get("speed", 1.0)}
             else: inp = {"prompt": text, "aspect_ratio": item.get("aspect", "16:9"), "resolution": "2K"}
-            reserve(batch, kind, key, ver, item["seconds"] * RATE if video else STILL, str(out), note)
+            reserve(batch, kind, key, ver, price(kind, item, text), str(out), note)
             try:
                 urls = [upload(ref_path(batch, r)) for r in item.get("refs", [])]
                 if urls: inp["reference_image_urls" if video else "image_input"] = urls
-                task = create(VIDEO if video else IMAGE, inp)
+                task = create(batch, VIDEO if video else SPEECH if voice else IMAGE, inp)
             except Unsure as e:
                 mark(batch, kind, key, ver, state="unsure", err=str(e)); return key, "unsure", f"{e}. Not sent again. Look in your Kie log."
             except BaseException:      # not accepted, so nothing was charged: free the credits and the one generation
@@ -263,7 +313,7 @@ def make(batch, kind, item, ver, note=""):
             print(f"  sent {key}", flush=True)
         try: url = poll(task, 15 if video else 6)
         except Refused as e: mark(batch, kind, key, ver, state="failed", err=str(e)); return key, "failed", str(e)
-        if not video and out.exists():
+        if kind == "cast" and out.exists():
             old = where / "old"; old.mkdir(exist_ok=True); shutil.copy2(out, old / f"{key}_before_v{ver}.png")
         download(url, out); mark(batch, kind, key, ver, state="done", err=None)
         return key, "done", str(out)
@@ -307,9 +357,9 @@ def c_setup(a):
 def c_new(a):
     d = folder(a.batch)
     if (d / "batch.json").exists(): raise Stop(f"{a.batch} already exists in {d}. Nothing was changed.")
-    for n in ("prompts", "cast", "refs", "takes", "deliver"): (d / n).mkdir(parents=True, exist_ok=True)
+    for n in ("prompts", "cast", "refs", "takes", "narration", "deliver"): (d / n).mkdir(parents=True, exist_ok=True)
     for n in ("script.txt", "director_script.md"): (d / n).touch()
-    (d / "batch.json").write_text(json.dumps({"name": a.name or a.batch, "format": "soap", "cast": [], "takes": [], "body": [], "hooks": {}}, indent=2), encoding="utf-8")
+    (d / "batch.json").write_text(json.dumps({"name": a.name or a.batch, "format": a.format, **({"style": "", "narration": []} if a.format == "pixar" else {}), "cast": [], "takes": [], "body": [], "hooks": {}}, indent=2), encoding="utf-8")
     print("made", d)
 
 def c_check(a):
@@ -317,7 +367,7 @@ def c_check(a):
     for x in bad: print("FIX  ", x)
     for x in warn: print("look ", x)
     sec = sum(t.get("seconds", 0) for t in b["takes"] if isinstance(t.get("seconds"), int))
-    print(f"{len(b['takes'])} takes, {sec} s, about {sec * RATE + len(b['cast']) * STILL:,} Kie credits in all (cap {BATCH_CAP:,}, $100)")
+    print(f"{len(b['takes'])} takes, {sec} s, about {sec * RATE + len(b['cast']) * STILL + sum(voice_price(a.batch, v) for v in b['narration']):,} Kie credits in all (cap {BATCH_CAP:,}, $100)")
     print("READY" if not bad else f"{len(bad)} to fix"); return 1 if bad else 0
 
 def c_approve(a):
@@ -339,24 +389,48 @@ def c_cast(a):
     for i in todo: print(f"  [waiting] {i['key']}  needs an image that is not made")
     money(a.batch); return 1 if failed or todo else 0
 
+def seconds_of(path):
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", subprocess.run([ffmpeg(), "-hide_banner", "-i", str(path)], capture_output=True, text=True, encoding="utf-8", errors="replace").stderr)
+    return int(m.group(1)) * 3600 + int(m.group(2)) * 60 + float(m.group(3)) if m else 0.0
+
+def newest(batch, kind, key):
+    c = db(); r = c.execute("SELECT * FROM jobs WHERE batch=? AND kind=? AND key=? AND state='done' ORDER BY ver DESC LIMIT 1", (batch, kind, key)).fetchone(); c.close()
+    return Path(r["out"]) if r and Path(r["out"]).exists() else None
+
+def c_voice(a):
+    b, bad, _ = checks(a.batch); mine = {v["key"] for v in b["narration"]}
+    if not mine: raise Stop("This batch has no narration in batch.json.")
+    bad = [x for x in bad if x.split(":")[0] in mine]
+    if bad: raise Stop("Not sent. Fix these first:\n  " + "\n  ".join(bad))
+    if not approved(a.batch, "script"): raise Stop("The director's script is not approved yet, or it changed after the yes. Show it to the editor first.")
+    res = run(a.batch, "voice", b["narration"]); film = {t["key"]: t["seconds"] for t in b["takes"]}
+    for name, order in {"body": b["body"], **b["hooks"]}.items():
+        files = [newest(a.batch, "voice", v["key"]) for v in b["narration"] if v.get("for", "body") == name]
+        if files and all(files): print(f"  {name}: narration {sum(map(seconds_of, files)):.1f} s, clips {sum(film.get(x, 0) for x in order if isinstance(x, str))} s")
+    money(a.batch); return 0 if all(s == "done" for _, s, _ in res) else 1
+
 def c_render(a):
     b, bad, _ = checks(a.batch)
     if bad: raise Stop("Not sent. Fix these first:\n  " + "\n  ".join(bad))
     for w in ("script", "cast"):
         if (w == "script" or b["cast"]) and not approved(a.batch, w): raise Stop(f"The {w} is not approved yet, or it changed after the yes. Show it to the editor first.")
+    for v in b["narration"]:
+        if not newest(a.batch, "voice", v["key"]): raise Stop(f"{v['key']} is not recorded yet. Run voice first: the clips are made to fit its length.")
     unknown = set(a.keys) - {t["key"] for t in b["takes"]}
     if unknown: raise Stop("No such take: " + ", ".join(sorted(unknown)))
     res = run(a.batch, "take", [t for t in b["takes"] if not a.keys or t["key"] in a.keys])
     money(a.batch); return 0 if all(s == "done" for _, s, _ in res) else 1
 
+WORD = {"take": "render", "cast": "cast", "voice": "voice"}
+
 def c_fix(a):
-    b = load(a.batch); kind, item = next(((k, i) for k, l in (("take", b["takes"]), ("cast", b["cast"])) for i in l if i["key"] == a.key), (None, None))
-    if not item: raise Stop(f"No take or cast image called {a.key}.")
+    b = load(a.batch); kind, item = next(((k, i) for k, l in (("take", b["takes"]), ("cast", b["cast"]), ("voice", b["narration"])) for i in l if i["key"] == a.key), (None, None))
+    if not item: raise Stop(f"No take, cast image or narration called {a.key}.")
     if not a.note.strip(): raise Stop("A fix needs the editor's note.")
     c = db(); last = latest(c, a.batch, kind, a.key); c.close()
-    if not last: raise Stop(f"{a.key} was never made. Use {'render' if kind == 'take' else 'cast'}.")
-    if last["state"] == "rendering": raise Stop(f"{a.key} is still rendering. Run {'render' if kind == 'take' else 'cast'} again to pick it up.")
-    if kind == "take":
+    if not last: raise Stop(f"{a.key} was never made. Use {WORD[kind]}.")
+    if last["state"] == "rendering": raise Stop(f"{a.key} is still rendering. Run {WORD[kind]} again to pick it up.")
+    if kind != "cast":
         bad = [x for x in checks(a.batch)[1] if x.startswith(a.key + ":")]
         if bad: raise Stop("Not sent. Fix these first:\n  " + "\n  ".join(bad))
     k, s, m = make(a.batch, kind, item, last["ver"] + 1, a.note); print(f"  [{s}] {k}  {m}"); money(a.batch); return 0 if s == "done" else 1
@@ -371,7 +445,9 @@ def join_ready():
 def ffmpeg():
     f = shutil.which("ffmpeg")
     if f: return f
-    import imageio_ffmpeg; return imageio_ffmpeg.get_ffmpeg_exe()
+    r = subprocess.run([str(venv_python()), "-c", "import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())"], capture_output=True, text=True) if venv_python().exists() else None
+    if not r or r.returncode: raise Stop("The join tools are missing. Run: setup")
+    return r.stdout.strip()
 
 ENC = ["-r", "24", "-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-video_track_timescale", "12288",
        "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-ac", "2", "-movflags", "+faststart"]
@@ -433,6 +509,9 @@ def c_join(a):
         lst = work / f"{name}.txt"; lst.write_text("".join(f"file '{p.name}'\n" for p in parts), encoding="utf-8")
         out = d / "deliver" / f"{safe}_{name}.mp4"; out.parent.mkdir(exist_ok=True)
         ff(["-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", "-movflags", "+faststart", out]); print(" ", out)
+    for v in b["narration"]:
+        p = newest(a.batch, "voice", v["key"])
+        if p: o = d / "deliver" / f"{safe}_{v['key']}.mp3"; shutil.copy2(p, o); print(" ", o)
 
 def c_status(a):
     b = load(a.batch); c = db(); print(f"{a.batch}  {b.get('name', '')}\n  {folder(a.batch)}")
@@ -440,11 +519,11 @@ def c_status(a):
         try: ok = approved(a.batch, w)
         except Stop: ok = False
         print(f"  {w}: {'approved' if ok else 'not approved'}")
-    for kind, items in (("cast", b["cast"]), ("take", b["takes"])):
+    for kind, items in (("cast", b["cast"]), ("voice", b["narration"]), ("take", b["takes"])):
         for i in items:
             r = latest(c, a.batch, kind, i["key"]); print(f"  {kind:5}{i['key']:24}{(r['state'] + '  v' + str(r['ver']) + '  ' + (r['err'] or '')) if r else 'not made'}")
     c.close()
-    for f in sorted((folder(a.batch) / "deliver").glob("*.mp4")): print("  delivered", f.name)
+    for f in sorted((folder(a.batch) / "deliver").glob("*.mp[34]")): print("  delivered", f.name)
     money(a.batch)
 
 def c_credits(a):
@@ -466,7 +545,7 @@ def main(argv=None):
         q = sub.add_parser(n); q.set_defaults(f=f)
         for names, kw in args: q.add_argument(*names, **kw)
     B = (("batch",), {})
-    add("setup", c_setup); add("new", c_new, B, (("--name",), {"default": ""})); add("check", c_check, B)
+    add("setup", c_setup); add("new", c_new, B, (("--name",), {"default": ""}), (("--format",), {"choices": FORMATS, "default": "soap"})); add("voice", c_voice, B); add("check", c_check, B)
     add("approve", c_approve, B, (("what",), {"choices": ["script", "cast"]})); add("cast", c_cast, B)
     add("render", c_render, B, (("keys",), {"nargs": "*"})); add("fix", c_fix, B, (("key",), {}), (("--note",), {"required": True}))
     add("join", c_join, B); add("status", c_status, B); add("credits", c_credits, (("batch",), {"nargs": "?"}), (("--raise-to",), {"type": int}))
