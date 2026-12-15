@@ -6,12 +6,16 @@ Premium 3D animated film. The base is soap opera drama, **pushed more exaggerate
 - A new shot about every 2 to 2.5 seconds: about 6 shots in 15 seconds. Every shot shows one clear action that acts the line out literally.
 - One clip = 8 to 15 seconds in one prompt, hard cuts inside, at most 3 or 4 places. Each hook is its own clip or clips, the CTA too.
 - The hook puts the stakes, the promise and the pink cup in the first 10 seconds.
+- **A soap opera hook in the Pixar look.** When the story has a hot or betrayal scene, every hook opens on it, full screen from the first frame, never small on a TV or a phone. Then a smash cut or a fast pull-back to the one who is hurt and the room. Up to 2 seconds without words may come before the first line. No such scene in the story: open on its most shocking picture the same way. Never invent an affair.
+- **How hot:** hungry kissing, kisses on the neck, hands on an open-shirt chest, pulled in by the waist. Both are clearly adults, clothes stay on, nothing explicit. When the same scene is in the body, write it at the same heat.
 - A time jump is shown in the picture (other clothes, other light) or on a black card between clips. Her clothes change by day.
 
 ## 2. Acting
 - Big and readable: tears that fall, a chin that quivers, a jaw that drops, a full double-take. Never a mild expression.
 - **Medium and full shots carry the scenes** and SHOW the body, before and after. Close-ups only at the peaks, about 1 shot in 5. Between them, hands and props: a ring that will not fit, a trembling spoon.
 - Listeners stay alive: they blink, breathe, react.
+- **A voice-over line plays over closed lips.** Give her something to do. Never a shot where she faces the camera as if talking, and no open-mouth laugh into the lens.
+- **Outfits and props per scene.** In `refs`, give a clip only the sheet of the outfit worn in that scene, and name the outfit in the shot: a second sheet leaks into the picture. At a party, write what every guest holds, or one person's drink spreads to all.
 - The villain is attractive and truly a villain. Whoever asks about the drink, or is handed it, is clearly overweight.
 
 ## 3. The body
@@ -53,4 +57,10 @@ A character may still talk on camera in a narrated ad; then that line is acted, 
 10. **RULES**: "Everyone is fully dressed. No subtitles, no captions, no on-screen text, no numbers, no logos, no watermark." When the product is shown, the only writing is its real print.
 
 ## 7. CTA
-She talks to the viewer, framed like a phone video, not cinema. Add a clip from her own eyes of the pink drink being made in the same room: pink powder, ice water, lid, green straw.
+She talks to the viewer, framed like a phone video, not cinema. Write "the picture is what her front camera sees; only her arm reaches toward the lens and leaves through the bottom corner". Never write that she holds her phone: it gets drawn into the picture. Name the pink drink in her hand in every shot, or it disappears.
+
+**Plan the b-roll from the start**, silent, about 22 seconds in all (about $5), inside the $100. The same room as the CTA:
+- Making the drink, from her own eyes: she tears the packet, the pink powder pours into ice water, she stirs, lid and green straw, a sip.
+- The product alone, large, its label sharp.
+- She holds the product at her chest, label to the camera, a whole hand around it.
+In `batch.json` they are takes of their own. They are not in the body: give each its own row in `hooks`, named `Broll_...`, so `join` delivers it as its own file.

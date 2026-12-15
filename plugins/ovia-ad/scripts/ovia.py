@@ -223,7 +223,7 @@ def checks(batch):
         except OSError: bad.append(f"{k}: prompts/{k}.txt is missing."); continue
         shown.append(p); refs = t.get("refs", [])
         if re.search(r"\bslow(ly)?\b(?![ -]motion)", re.sub(r"said slowly and clearly", "", p), re.I): warn.append(f"{k}: the word 'slow' makes the clip look laggy. Name the move and how far it goes.")
-        if fmt == "ugc" and re.search(r"\b(holds?|holding)\b[^.]{0,30}\bphone\b", p, re.I): warn.append(f"{k}: 'holding the phone' draws a phone in the picture. Say the picture is what the phone's camera sees.")
+        if fmt in ("ugc", "pixar") and re.search(r"\b(holds?|holding)\b[^.]{0,30}\bphone\b", p, re.I): warn.append(f"{k}: 'holding the phone' draws a phone in the picture. If she is filming herself, say the picture is what the phone's camera sees.")
         if not refs: bad.append(f"{k}: no reference images.")
         made = {f"cast/{i['key']}.png" for i in b["cast"]}
         for r in refs:

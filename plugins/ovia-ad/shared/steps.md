@@ -32,6 +32,7 @@ Show the editor a short version: one line per take (what we see, who, how many s
 
 - **One generation per take.** No second takes, no "let me try again". If a take has a fault, deliver it and say so; the editor decides.
 - **The two yeses are theirs.** Run `approve` only right after the editor said yes to exactly that thing. An old yes does not cover a changed script or a changed face.
+- **Ovia is said "oh-VEE-uh", three syllables**, never "Oviva". Every prompt in which someone says it carries that note in its SOUND part, outside the quoted line.
 - **The script's words never change.** Spot a typo or a risky claim: tell them, do not fix it yourself.
 - **Credits.** The engine stops a batch at $100 (22,000 Kie credits): about 7 min 45 s of video in all, hooks and fixes included. A plan that does not fit is refused before anything renders: tell the editor what to shorten. When it says CREDIT CAP, stop and report the number. `--raise-to` is only for when the editor says Anre approved the higher number.
 - If a job shows `unsure`, Kie may already have made it. Ask the editor to look in their Kie log before any `fix`.
