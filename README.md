@@ -7,7 +7,7 @@ A Claude plugin that makes Ovia ads from a script.
 | `/ovia-ad:soap` | a soap opera ad |
 | `/ovia-ad:pixar` | a 3D animated ad: acted, narrated, or silent clips for a song |
 | `/ovia-ad:ugc` | a talk-to-camera phone ad |
-| `/ovia-ad:board` | a page in your browser with all the ads on your computer: clips, cost, and a box for revisions |
+| `/ovia-ad:board` | your production page in the browser: it asks your name, shows your Asana batches, and has every ad's script, characters, clips, cost and a box for revisions |
 
 ## Install (once)
 **Claude desktop app:** Settings, Plugins, Add, Add marketplace. Paste `anregundsahur-rgb/anre-production-system`, leave the token box empty, press Sync. Then install **ovia-ad**.

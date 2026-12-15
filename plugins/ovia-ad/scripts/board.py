@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """board.py - the page behind /ovia-ad:board. Shows the ads on THIS computer in the browser. Standard library only, spends nothing.
 
-  board.py            start it if needed and open the page
-  board.py stop       close it
+  board.py                    start it if needed and open the page
+  board.py name "Leo"         whose Asana batches to show
+  board.py wait               wait until a name is typed on the page, then print it
+  board.py asana FILE...      save what the Asana connector answered (its JSON, as it came) as that person's batches
+  board.py stop               close it
 
 It answers only to this computer (127.0.0.1), never serves the key file, and closes itself after two hours without a visitor.
 """
-import hashlib, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request, webbrowser
+import contextlib, hashlib, json, os, re, subprocess, sys, threading, time, urllib.parse, urllib.request, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -25,6 +28,93 @@ def batches():
 
 def url(p): return "/file/" + urllib.parse.quote(p.relative_to(ovia.HOME).as_posix()) + f"?v={int(p.stat().st_mtime)}"
 
+# ---------- name, Asana batches, marks ----------
+lock = threading.Lock()
+def read(n, d):
+    try: return json.loads((ovia.HOME / n).read_text(encoding="utf-8"))
+    except (OSError, ValueError): return d
+def write(n, v):
+    ovia.HOME.mkdir(parents=True, exist_ok=True); t = ovia.HOME / f"{n}.{os.getpid()}.tmp"; t.write_text(json.dumps(v, indent=1), encoding="utf-8"); os.replace(t, ovia.HOME / n)
+def set_me(**k):
+    with lock: write("board.json", {**read("board.json", {}), **k})
+def same(a, b): return str(a).strip().lower() == str(b).strip().lower()
+def asana():
+    """The saved batches, only if they belong to the name on the page."""
+    d, me = read("asana.json", {}), read("board.json", {}).get("name", "")
+    return d if me and same(d.get("name", ""), me) else {}
+
+FIELDS = {"status": "asana_status", "brief link": "brief_url", "format": "format", "brief type": "brief_type", "priority": "priority", "strategist": "strategist", "day started": "day_started",
+          "day launched": "day_launched", "avatar": "avatar", "awareness level": "awareness", "batch #": "batch", "naming scheme": "naming_scheme"}
+def tasks(x):
+    """Every Asana task in the connector's answer, however it is wrapped."""
+    if isinstance(x, str):
+        with contextlib.suppress(ValueError):
+            if x.lstrip()[:1] in "{[" and x.strip(): yield from tasks(json.loads(x))
+    elif isinstance(x, list):
+        for i in x: yield from tasks(i)
+    elif isinstance(x, dict):
+        if x.get("gid") and isinstance(x.get("custom_fields"), list): yield x
+        else:
+            for v in x.values(): yield from tasks(v)
+def row(t):
+    r = dict.fromkeys(FIELDS.values(), "")
+    for f in t["custom_fields"]:
+        k = FIELDS.get(str(f.get("name", "")).strip().lower())
+        if k: r[k] = re.sub(r"^[^\w$(]+", "", str(f.get("display_value") or "")).strip()
+    for k in ("day_started", "day_launched"): r[k] = r[k][:10]
+    m = re.match(r"\s*BATCH\s*#?\s*(\d+)\s*[-:]*\s*", t.get("name", ""), re.I); r["batch"] = re.sub(r"\D", "", r["batch"]) or (m.group(1) if m else "")
+    web = lambda u: u if str(u).startswith("https://") else ""
+    sec = [(s.get("section") or {}).get("name", "") for s in t.get("memberships") or []]
+    r.update(title=re.sub(r"_AI\s*$", "", t.get("name", "")[m.end() if m else 0:]).strip() or t.get("name", ""), gid=str(t["gid"]), assigned_on=str(t.get("created_at") or "")[:10], completed=bool(t.get("completed")),
+             asana_url=web(t.get("permalink_url")), brief_url=web(r["brief_url"]), section=sec[0] if sec else "")
+    return r
+def save_asana(files):
+    me = read("board.json", {}).get("name", "")
+    if not me: raise ovia.Stop('No name yet. Run: name "THEIR NAME"')
+    got = {}
+    for f in files:
+        t = Path(f).expanduser().read_text(encoding="utf-8", errors="replace"); a = min([i for i in (t.find("{"), t.find("[")) if i >= 0], default=-1)
+        try: d = json.JSONDecoder().raw_decode(t[a:])[0] if a >= 0 else None
+        except ValueError: d = None
+        if d is None: raise ovia.Stop(f"{f} is not the connector's JSON. The old list was kept.")
+        for x in tasks(d): got[str(x["gid"])] = row(x)
+        if not got and '"data"' not in t and '\\"data\\"' not in t: raise ovia.Stop(f"No Asana tasks in {f}. Ask for the custom fields too. The old list was kept.")
+    old = {r["gid"] for r in asana().get("ads", [])}; write("asana.json", {"name": me, "pulled": time.strftime("%Y-%m-%d %H:%M"), "ads": sorted(got.values(), key=lambda r: r["assigned_on"], reverse=True)})
+    print(f"saved {len(got)} batches for {me}" + (f", {len(set(got) - old)} new" if old else ""))
+
+def number(name):
+    m = re.fullmatch(r"(?:B|BATCH)?[-_]?0*(\d+)", name, re.I); return m.group(1) if m else None
+def auto(ad, v, mark):
+    """Our status, worked out from what is really on this computer. Only Done and Launched are the editor's own mark."""
+    if mark: return [mark["mark"], "b-done"]
+    if (ad or {}).get("asana_status") == "Launched": return ["Launched in Asana", "b-gray"]
+    if not v: return ["Not started", "b-gray"]
+    if v.get("broken"): return ["Needs a look", "b-fail"]
+    if v["busy"]: return ["Rendering", "b-run"]
+    if v["open"]: return ["Revisions waiting", "b-new"]
+    if v["files"]: return ["Ready to be reviewed", "b-prog"]
+    for s, what in zip(v["steps"], ("Writing the script", "Making the characters", "Making the videos", "Joining the ad")):
+        if not s[2]: return [what, "b-run"]
+    return ["In production", "b-run"]
+def board():
+    """One row per ad: the Asana batches of this person, then the ads that are only on this computer."""
+    a, marks, rows, used = asana(), read("board.json", {}).get("marks", {}), [], set(); mine = batches(); byn = {}
+    for n in mine:
+        if number(n): byn.setdefault(number(n), n)
+    for ad in a.get("ads", []):
+        f = byn.get(ad["batch"].lstrip("0")) if ad["batch"] else None; used.add(f); key = f or ("B" + ad["batch"] if ad["batch"] else "T" + ad["gid"])
+        if any(r["key"] == key for r in rows): key, f = "T" + ad["gid"], None
+        v = view(f, False) if f else None; rows.append({"kind": "assigned", "key": key, "folder": f or "", "ad": ad, "view": v, "mark": marks.get(key), "auto": auto(ad, v, marks.get(key))})
+    for n in mine:
+        if n not in used: v = view(n, False); rows.append({"kind": "own", "key": n, "folder": n, "ad": None, "view": v, "mark": marks.get(n), "auto": auto(None, v, marks.get(n))})
+    return rows
+def home():
+    me, a, c = read("board.json", {}), asana(), ovia.db()
+    try: day, month, total = (c.execute("SELECT COALESCE(SUM(est),0) FROM jobs WHERE at LIKE ?", (p + "%",)).fetchone()[0] for p in (time.strftime("%Y-%m-%d"), time.strftime("%Y-%m"), "")); clips = c.execute("SELECT COUNT(*) FROM jobs WHERE kind='take' AND state='done' AND at LIKE ?", (time.strftime("%Y-%m") + "%",)).fetchone()[0]
+    finally: c.close()
+    return {"name": me.get("name", ""), "pulled": a.get("pulled", ""), "listening": time.time() - waiting[0] < 5, "reading": time.time() - me.get("asked", 0) < 600 and not a, "rows": board(), "credits": {"day": day, "month": month, "total": total, "clips": clips, "rate": DOLLAR}}
+waiting = [0.0]
+
 def view(name, full=True):
     try: b = ovia.load(name)
     except ovia.Stop as e: return {"batch": name, "name": name, "broken": str(e)}
@@ -36,7 +126,8 @@ def view(name, full=True):
             for i in items:
                 last, good = ovia.latest(c, name, kind, i["key"]), ovia.newest(name, kind, i["key"])
                 groups[kind].append({"key": i["key"], "seconds": i.get("seconds"), "state": last["state"] if last else "not made", "ver": last["ver"] if last else 0,
-                                     "err": (last["err"] or "") if last else "", "url": url(good) if good else None})
+                                     "err": (last["err"] or "") if last else "", "url": url(good) if good else None,
+                                     "vers": [{"ver": r["ver"], "url": url(Path(r["out"]))} for r in c.execute("SELECT ver,out FROM jobs WHERE batch=? AND kind=? AND key=? AND state='done' ORDER BY ver", (name, kind, i["key"])) if Path(r["out"]).exists() and ovia.HOME in Path(r["out"]).parents] if full else []})
         ok = {}
         for w in ("script", "cast"):
             try: ok[w] = ovia.approved(name, w)
@@ -46,7 +137,7 @@ def view(name, full=True):
         notes = [dict(r) for r in c.execute("SELECT id,key,text,at,done FROM notes WHERE batch=? ORDER BY id DESC", (name,))]
         used = ovia.spent(c, name); made = lambda k: sum(1 for x in groups[k] if x["url"])
         out = {"batch": name, "name": b.get("name") or name, "format": b["format"], "style": b.get("style", ""), "credits": used, "usd": round(used / DOLLAR, 2), "cap": ovia.cap_of(c, name),
-               "open": sum(1 for n in notes if not n["done"]), "files": len(files), "steps": [
+               "busy": any(x["state"] in ("sending", "rendering") for g in groups.values() for x in g), "open": sum(1 for n in notes if not n["done"]), "files": len(files), "steps": [
                    ["Script", "Approved" if ok["script"] else "Waiting for your yes" if text("director_script.md") else "Being written" if text("script.txt") else "No script yet", ok["script"]],
                    ["Characters", f"{made('cast')} of {len(groups['cast'])} made" + (", approved" if ok["cast"] and groups["cast"] else ""), bool(ok["cast"] and groups["cast"])],
                    ["Videos", f"{made('take')} of {len(groups['take'])} made", bool(groups["take"]) and made("take") == len(groups["take"])],
@@ -76,9 +167,11 @@ class H(BaseHTTPRequestHandler):
         try:
             if path == "/": return self.send((Path(__file__).resolve().parent / "board.html").read_bytes(), "text/html; charset=utf-8")
             if path == "/api/ping": return self.send({"ovia-board": BUILD})
-            if path == "/api/batches": return self.send({"batches": [view(n, False) for n in batches()], "home": str(ovia.HOME)})
+            if path == "/api/home": return self.send(home())
+            if path == "/api/wait": waiting[0] = time.time(); return self.send({"name": read("board.json", {}).get("name", "")})
             if path.startswith("/api/batch/"):
-                n = path[11:]; return self.send(view(n)) if n in batches() else self.send({"error": "no such ad"}, code=404)
+                r = next((r for r in board() if r["key"] == path[11:]), None)
+                return self.send({**r, "view": view(r["folder"]) if r["folder"] else None}) if r else self.send({"error": "That batch is not on your board."}, code=404)
             if path.startswith("/file/"): return self.file(path[6:])
             self.send({"error": "not found"}, code=404)
         except (BrokenPipeError, ConnectionError): self.close_connection = True
@@ -109,6 +202,17 @@ class H(BaseHTTPRequestHandler):
         try: d = json.loads(self.rfile.read(min(int(self.headers.get("Content-Length") or 0), 20000)) or b"{}")
         except ValueError: return self.send({"error": "bad request"}, code=400)
         if self.path == "/api/stop": self.send({"ok": 1}); threading.Thread(target=self.server.shutdown).start(); return
+        if self.path == "/api/name":
+            n = re.sub(r"\s+", " ", str(d.get("name", ""))).strip()[:60]
+            if n and not re.fullmatch(r"[^<>\"`$\\]+", n): return self.send({"error": "Use only your name."}, code=400)
+            set_me(name=n, asked=time.time() if n else 0); return self.send({"ok": 1})
+        if self.path == "/api/mark":
+            if d.get("mark") not in ("", "Done", "Launched") or d.get("key") not in [r["key"] for r in board()]: return self.send({"error": "no such ad"}, code=404)
+            with lock:
+                me = read("board.json", {}); m = me.setdefault("marks", {}); m.pop(d["key"], None)
+                if d["mark"]: m[d["key"]] = {"mark": d["mark"], "at": time.strftime("%Y-%m-%d")}
+                write("board.json", me)
+            return self.send({"ok": 1})
         if self.path not in ("/api/note", "/api/unnote") or d.get("batch") not in batches(): return self.send({"error": "no such ad"}, code=404)
         c = ovia.db()
         try:
@@ -146,7 +250,22 @@ def main(a):
     try: sys.stdout.reconfigure(encoding="utf-8")
     except Exception: pass
     if a[:1] == ["--serve"]: return serve(int(a[1]))
+    if a[:1] == ["name"]:
+        n = " ".join(a[1:]).strip()
+        if not n: print("STOP: give a name."); return 1
+        set_me(name=n, asked=time.time()); print("name:", n); return 0
+    if a[:1] == ["asana"]:
+        try: save_asana(a[1:]); return 0
+        except (ovia.Stop, OSError) as e: print("STOP:", e); return 1
     up = running()
+    if a[:1] == ["wait"]:
+        end = time.time() + 540
+        while time.time() < end and up:
+            r = ask(up[0][0], "/api/wait")
+            if r is None: break
+            if r.get("name"): print("name:", r["name"]); return 0
+            time.sleep(1)
+        print("no name yet"); return 0
     if a[:1] == ["stop"]:
         for p, _ in up: ask(p, "/api/stop", b"{}")
         print("closed" if up else "it was not open"); return 0
@@ -166,6 +285,8 @@ def main(a):
             if child.poll() is None: child.terminate()
         if port is None: print("STOP: the page could not start."); return 1
     link = f"http://localhost:{port}/"; print("board:", link)
+    me, got = read("board.json", {}).get("name", ""), asana()
+    print("name:", me or "not set"); print("asana:", "read " + got["pulled"] if got else "not read yet")
     if "--no-open" not in a and not webbrowser.open(link): print("Open that link in your browser.")
     return 0
 

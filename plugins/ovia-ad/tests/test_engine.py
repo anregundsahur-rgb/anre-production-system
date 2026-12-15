@@ -172,11 +172,20 @@ class T(unittest.TestCase):
             c = http.client.HTTPConnection("127.0.0.1", port, timeout=5); h = {k.replace("_", "-"): v for k, v in h.items()}; h["Host"] = host or f"localhost:{port}"
             c.request(m, path, json.dumps(body) if body is not None else None, h); r = c.getresponse(); t = r.read(); c.close(); return r.status, t
         try:
-            s.assertIn(s.b, [x["batch"] for x in json.loads(go("GET", "/api/batches")[1])["batches"]]); v = json.loads(go("GET", f"/api/batch/{s.b}")[1])
+            fld = lambda **k: [{"gid": "9", "name": n.replace("_", " "), "display_value": x} for n, x in k.items()]
+            raw = {"data": [{"gid": "1", "name": "BATCH#77 - The Cake_AI", "completed": False, "created_at": "2026-12-14T12:00:00Z", "permalink_url": "https://app.asana.com/x", "memberships": [{"section": {"name": "Ready"}}],
+                             "custom_fields": fld(Status="\u26a0\ufe0f Ready To Be Edited", FORMAT="AI Song", BRIEF_LINK="javascript:alert(1)", Day_Started="2026-12-14T00:00:00.000Z") + [{"gid": "8", "name": "BATCH #", "display_value": "77"}, {"gid": "7", "name": "Priority", "display_value": None}]}]}
+            f = TMP / "raw.json"; f.write_text(json.dumps([{"type": "text", "text": json.dumps(raw)}])); s.assertEqual(bo.main(["asana", str(f)]), 1)
+            s.assertEqual(go("POST", "/api/name", {"name": "Leo"}, X_Ovia="1")[0], 200); s.assertEqual(bo.main(["asana", str(f)]), 0); H = json.loads(go("GET", "/api/home")[1]); r = H["rows"][0]
+            s.assertEqual((H["name"], r["key"], r["ad"]["title"], r["ad"]["asana_status"], r["ad"]["brief_url"], r["ad"]["day_started"], r["auto"][0]), ("Leo", "B77", "The Cake", "Ready To Be Edited", "", "2026-12-14", "Not started"))
+            bad = TMP / "bad.json"; bad.write_text("Error: no access"); s.assertEqual(bo.main(["asana", str(bad)]), 1); s.assertEqual(len(bo.asana()["ads"]), 1)
+            s.run_("new", "B77"); s.assertEqual(json.loads(go("GET", "/api/batch/B77")[1])["auto"][0], "Writing the script"); go("POST", "/api/mark", {"key": "B77", "mark": "Done"}, X_Ovia="1"); s.assertEqual(json.loads(go("GET", "/api/batch/B77")[1])["auto"][0], "Done")
+            bo.main(["name", "Kay"]); s.assertNotIn("The Cake", go("GET", "/api/home")[1].decode()); s.assertEqual(go("GET", "/file/board.json")[0], 404)
+            v = json.loads(go("GET", f"/api/batch/{s.b}")[1])["view"]
             s.assertEqual([x[2] for x in v["steps"]], [True] * 4); s.assertEqual(len(v["deliver"]), 2); f = v["take"][0]["url"]
             s.assertEqual(go("GET", f, Range="bytes=0-9")[0::1][0], 206); s.assertEqual(len(go("GET", f, Range="bytes=0-9")[1]), 10); s.assertEqual(len(go("GET", f)[1]), CLIP.stat().st_size)
             for p in ("/file/KIE_KEY.txt", f"/file/{s.b}/../KIE_KEY.txt", f"/file/{s.b}/cast/..%2f..%2fKIE_KEY.txt", "/file/ovia.db", f"/file/{s.b}/script.txt"): s.assertEqual(go("GET", p)[0], 404, p)
-            s.assertEqual(go("GET", "/api/batches", host="evil.com")[0], 403); n = {"batch": s.b, "key": "LT1", "text": "<b>show more belly</b>"}
+            s.assertEqual(go("GET", "/api/home", host="evil.com")[0], 403); n = {"batch": s.b, "key": "LT1", "text": "<b>show more belly</b>"}
             s.assertEqual(go("POST", "/api/note", n)[0], 403); s.assertEqual(go("POST", "/api/note", n, X_Ovia="1")[0], 200); s.assertEqual(go("POST", "/api/note", {**n, "key": "NOPE"}, X_Ovia="1")[0], 400)
             s.run_("notes", s.b); s.assertIn("show more belly", s.out); s.assertIn("94 Kie credits", s.out)
             s.run_("fix", s.b, "LT1", "--note", "belly"); s.run_("notes", s.b); s.assertIn("0 open notes", s.out)

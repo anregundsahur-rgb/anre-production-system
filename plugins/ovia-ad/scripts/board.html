@@ -1,50 +1,341 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ovia ads</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ovia production system</title>
 <style>
-:root{color-scheme:dark;--bg:#0b0b0c;--card:#151517;--in:#1c1c1f;--line:#2b2b30;--text:#f1f1f3;--dim:#a0a0a8;--ok:#7fe0b8;--wait:#f0c674;--bad:#ff8f8f;--link:#8fc1ff}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-main{max-width:1080px;margin:0 auto;padding:24px 18px 70px}h1{font-size:24px;margin:0 0 2px}h2{font-size:17px;margin:30px 0 10px}.dim{color:var(--dim)}.small{font-size:13px}
-a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px}a.card{display:block;color:inherit;margin-top:12px}a.card:hover{border-color:#55555e;text-decoration:none}
-.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.name{font-weight:650;overflow-wrap:anywhere}
-.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.step{background:var(--in);border-radius:9px;padding:9px 11px}.step b{display:block;font-size:14px}.step.ok b{color:var(--ok)}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}.wide{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
-.item{display:flex;flex-direction:column;gap:9px}video,img{width:100%;border-radius:8px;background:#000;display:block}video{aspect-ratio:9/16;max-height:520px}audio{width:100%}
-.none{aspect-ratio:16/9;display:grid;place-items:center;background:var(--in);border-radius:8px;color:var(--dim);text-align:center;padding:12px}
-.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bad{color:var(--bad)}.wait{color:var(--wait)}
-textarea{width:100%;min-height:62px;resize:vertical;background:var(--in);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
-button{background:#ececf0;color:#111;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}button.plain{background:none;color:var(--dim);padding:0 4px;font-weight:400}
-.note{border-left:3px solid var(--wait);padding:3px 0 3px 10px;overflow-wrap:anywhere;white-space:pre-wrap}.note.done{border-color:var(--ok);color:var(--dim)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0 0}details{margin-top:10px}summary{cursor:pointer}.banner{border-color:var(--wait);margin-top:14px}code{background:var(--in);padding:2px 6px;border-radius:5px}
-@media(max-width:640px){.steps{grid-template-columns:1fr 1fr}}
-</style></head><body><main id="app"><p class="dim">Loading…</p></main>
+:root{
+  --bg:#0a0a0b;--panel:#131314;--card:#1a1a1c;--well:#0e0e0f;--raise:#222225;--hover:#1f1f22;
+  --line:rgba(255,255,255,.075);--line2:rgba(255,255,255,.13);--line3:rgba(255,255,255,.22);
+  --tx:#ededee;--tx2:#b4b4b8;--tx3:#8e8e94;--tx4:#6b6b71;
+  --accent:#ff5fa8;--accent-ink:#2a0716;--link:#8ec5ff;
+  --ok:#7fdcb9;--ok-bg:rgba(52,199,145,.14);--warn:#f5cd7a;--warn-bg:rgba(245,190,80,.13);
+  --info:#93c5f8;--info-bg:rgba(80,160,245,.15);--bad:#ff9a9a;--bad-bg:rgba(240,80,80,.15);--pink-bg:rgba(255,95,168,.15);
+  --r-s:8px;--r-m:10px;--r-l:14px;--r-xl:16px;
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.2,.6,.2,1);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:rgba(255,95,168,.35)}
+*{scrollbar-width:thin;scrollbar-color:#3a3a3e transparent}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#34343a;border-radius:10px;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-thumb:hover{background:#4a4a52;border:3px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:var(--r-s)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+p{margin:0 0 10px}
+b,strong{font-weight:600}
+
+/* shell */
+.app{display:grid;grid-template-columns:224px minmax(0,1fr);gap:12px;padding:12px;min-height:100vh;max-width:1760px;margin:0 auto}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:var(--r-xl);padding:20px 22px}
+.side{position:sticky;top:12px;align-self:start;min-height:calc(100vh - 24px);padding:16px 12px}
+.logo{font-weight:650;font-size:15px;letter-spacing:-.01em;line-height:1.3;margin:4px 10px 18px}
+.new{display:flex;align-items:center;gap:8px;width:100%;border:0;border-radius:var(--r-m);background:var(--accent);color:var(--accent-ink);font-weight:600;padding:10px 12px;cursor:pointer;margin-bottom:14px}
+.nv{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:36px;border:0;background:none;color:var(--tx2);text-align:left;padding:7px 10px;border-radius:var(--r-s);cursor:pointer;transition:background .12s var(--ease),color .12s var(--ease)}
+.nv+.nv{margin-top:2px}
+a.nv,a.nv:hover{text-decoration:none}
+.sp{font-size:12px;line-height:1.5;color:var(--tx3);padding:10px 12px;margin:0 0 10px;border:1px solid var(--line);border-radius:10px;background:var(--well)}.sp b{color:var(--tx);font-weight:600}.sp.low{border-color:var(--warn);color:var(--warn)}.sp:empty{display:none}
+.nv:hover{background:var(--hover);color:var(--tx)}
+.nv.on{background:var(--raise);color:#fff;font-weight:550}
+.nv.off{color:var(--tx4);cursor:default}.nv.off:hover{background:none;color:var(--tx4)}
+.nv .l{display:flex;align-items:center;gap:10px;min-width:0}
+.ct{font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sep{border-top:1px solid var(--line);margin:14px 4px}
+.small{font-size:12.5px;line-height:1.5;color:var(--tx3)}
+.side .small{padding:0 10px}
+svg.ic{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+
+/* text */
+h1{letter-spacing:-.02em}
+h2{font-size:18px;font-weight:650;letter-spacing:-.015em;line-height:1.3;margin:30px 0 4px}
+.sub{color:var(--tx3);font-size:13px;line-height:1.5;margin:0 0 12px;max-width:78ch}
+a{color:var(--link);text-decoration:none;text-underline-offset:3px}a:hover{text-decoration:underline}
+.err{color:var(--bad)}
+.empty{color:var(--tx3);padding:22px 10px}
+.sum{margin:6px 0;line-height:1.6}
+.ns{font-family:var(--mono);font-size:12px;line-height:1.45}
+
+/* inputs */
+.search{width:100%;height:42px;background:var(--well);border:1px solid var(--line2);border-radius:999px;padding:0 18px;color:#fff;outline:none;transition:border-color .12s var(--ease),box-shadow .12s var(--ease)}
+.search::placeholder,textarea::placeholder,input::placeholder{color:var(--tx4)}
+.search:focus{border-color:var(--line3);box-shadow:0 0 0 3px rgba(142,197,255,.14)}
+textarea{width:100%;min-height:64px;background:var(--well);border:1px solid var(--line2);border-radius:var(--r-m);color:var(--tx);line-height:1.55;padding:11px 12px;resize:vertical;transition:border-color .12s var(--ease),box-shadow .12s var(--ease)}
+input[type=text],input[type=url],input:not([type]):not(.search){background:var(--well);border:1px solid var(--line2);border-radius:var(--r-s);color:var(--tx);padding:7px 11px;min-height:34px;transition:border-color .12s var(--ease),box-shadow .12s var(--ease)}
+textarea:focus,input[type=text]:focus,input[type=url]:focus,input:not([type]):not(.search):focus,select:focus{outline:none;border-color:rgba(142,197,255,.6);box-shadow:0 0 0 3px rgba(142,197,255,.14)}
+.search:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible{outline:none}
+select{background:var(--well);color:var(--tx);border:1px solid var(--line2);border-radius:var(--r-s);padding:5px 8px;min-height:32px;font-size:13px;max-width:100%;cursor:pointer}
+input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:2px 0 0;flex:none;cursor:pointer}
+input[type=file]{font-size:13px;color:var(--tx3);max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-size:13px;color:var(--tx);background:none;border:1px solid var(--line2);border-radius:var(--r-s);padding:6px 11px;margin-right:10px;cursor:pointer}
+input[type=file]::file-selector-button:hover{background:var(--hover)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:32px;border:1px solid var(--line2);background:rgba(255,255,255,.025);color:var(--tx);border-radius:var(--r-s);padding:5px 11px;font-size:13px;font-weight:500;line-height:1.2;cursor:pointer;white-space:nowrap;transition:background .12s var(--ease),border-color .12s var(--ease),transform .06s var(--ease)}
+.btn:hover{background:var(--hover);border-color:var(--line3)}
+.btn:active{transform:translateY(.5px)}
+.btn.main{background:#f2f2f3;color:#131314;border-color:#f2f2f3;font-weight:600}
+.btn.main:hover{background:#fff;border-color:#fff}
+.btn:disabled,.btn[disabled]{opacity:.45;cursor:default;pointer-events:none}
+.acts{display:flex;gap:6px;flex-wrap:nowrap}
+.x{border:0;background:none;color:var(--tx4);cursor:pointer;font-size:12.5px;padding:2px 4px;border-radius:6px}.x:hover{color:var(--bad)}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--tx3);cursor:pointer;border:0;background:none;padding:2px 6px 2px 0;margin-bottom:14px;font-size:13px;border-radius:6px;transition:color .12s var(--ease)}
+.back:hover{color:#fff}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.pill{border:1px solid var(--line2);background:none;color:var(--tx2);border-radius:999px;padding:5px 13px;min-height:30px;font-size:13px;cursor:pointer;transition:background .12s var(--ease),color .12s var(--ease),border-color .12s var(--ease)}
+.pill:hover{background:var(--hover);color:var(--tx)}
+.pill.on{background:#f2f2f3;color:#131314;border-color:#f2f2f3;font-weight:550}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:var(--r-s);overflow:hidden;background:var(--well)}
+.seg button{border:0;background:none;color:var(--tx2);font-size:13px;padding:6px 14px;min-height:30px;cursor:pointer;transition:background .12s var(--ease),color .12s var(--ease)}
+.seg button:hover{color:var(--tx)}
+.seg button.on{background:#f2f2f3;color:#131314;font-weight:600}
+.tk{border:1px solid var(--line2);background:none;color:var(--tx2);border-radius:999px;font-size:12px;padding:3px 10px;cursor:pointer;transition:background .12s var(--ease),color .12s var(--ease)}
+.tk:hover{background:var(--hover);color:var(--tx)}
+.tk.on{background:#f2f2f3;color:#131314;border-color:#f2f2f3;font-weight:550}
+.takes{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+
+/* tables */
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{font-size:12px;font-weight:500;letter-spacing:.01em;color:var(--tx3);text-align:left;padding:9px 10px;border-bottom:1px solid var(--line2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td{padding:13px 10px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:break-word;word-break:normal;font-size:13.5px;line-height:1.45}
+tbody tr:last-child td{border-bottom-color:transparent}
+tr.row{cursor:pointer}
+tr.row td{transition:background .1s var(--ease)}
+tr.row:hover td{background:rgba(255,255,255,.028)}
+tr.row:focus-visible{outline:none}tr.row:focus-visible td{background:rgba(142,197,255,.09)}
+.num{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.detail td{background:var(--well);padding:14px 16px}
+
+/* badges */
+.bd{display:inline-block;font-size:12px;font-weight:500;line-height:1.5;border-radius:999px;padding:1.5px 9px;white-space:nowrap;vertical-align:middle}
+td .bd{white-space:normal;border-radius:10px}
+a.btn:hover{text-decoration:none}
+.btn.del{margin-top:6px;display:flex;width:100%;justify-content:center;color:var(--tx3);background:transparent;border-color:var(--line2)}.btn.del:hover{color:var(--bad);border-color:var(--bad)}
+.h2row{display:flex;justify-content:space-between;align-items:center;gap:12px}.h2row h2{margin:0}#pullmsg{margin-right:8px}
+a.rl{color:inherit}a.rl:hover{text-decoration:underline;text-decoration-color:var(--line3)}
+tr.row .btn.main{background:rgba(255,255,255,.04);color:var(--tx);border-color:var(--line2);font-weight:500}tr.row:hover .btn.main{background:#f2f2f3;color:#131314;border-color:#f2f2f3}
+td select{margin-top:6px}
+.b-new{background:var(--warn-bg);color:var(--warn)}.b-prog,.b-run{background:var(--info-bg);color:var(--info)}.b-done{background:var(--ok-bg);color:var(--ok)}.b-q{background:var(--pink-bg);color:#ff9fcc}.b-gray{background:rgba(255,255,255,.07);color:var(--tx2)}.b-fail{background:var(--bad-bg);color:var(--bad)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+/* blocks */
+.cmd{display:flex;gap:8px;align-items:center;background:var(--well);border:1px solid var(--line2);border-radius:var(--r-m);padding:10px 12px;font-family:var(--mono);font-size:13px;margin:8px 0}
+.cmd span{flex:1;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;background:var(--well);border:1px solid var(--line);border-radius:var(--r-m);padding:14px 16px;margin:8px 0 0;max-height:460px;overflow:auto;font:12.5px/1.65 var(--mono);color:#d6d6da;tab-size:2}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:18px;margin-top:12px}
+.card h3,.pside h3{margin:0 0 6px;font-size:15px;font-weight:600;letter-spacing:-.005em;display:flex;align-items:center;gap:8px}
+.card h3 svg.ic,.pside h3 svg.ic{color:var(--tx3)}
+details summary{cursor:pointer;color:var(--link);font-size:13px;margin-top:8px}
+
+/* batch page */
+.bh{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.bh h1{font-size:24px;font-weight:650;line-height:1.25;margin:0}
+.tl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 6px}
+.st{background:var(--card);border-radius:var(--r-l);padding:13px 14px;cursor:pointer;border:1px solid var(--line);transition:border-color .12s var(--ease),background .12s var(--ease)}
+.st:hover{border-color:var(--line3);background:var(--hover)}
+.st .t{display:flex;align-items:center;gap:8px;font-weight:600}
+.st.ok .t{color:var(--ok)}.st.no .t{color:var(--tx4)}
+.st.cur{border-color:rgba(255,255,255,.55);background:var(--raise)}
+.det{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:0 28px;margin-top:8px}
+.dr{display:flex;justify-content:space-between;gap:14px;padding:9px 0;min-height:42px;border-bottom:1px solid var(--line);align-items:center}
+.dr .k{color:var(--tx3);font-size:13px;white-space:nowrap;flex:none}.dr .v .bd{white-space:normal;border-radius:10px;text-align:left}.dr .v{text-align:right;overflow-wrap:anywhere;font-size:13px;min-width:0}
+.sc{border-top:1px solid var(--line);padding:12px 0}.sct{font-weight:600}
+.prod{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.cmdrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.5}
+.cmdrow .w{flex:1;overflow-wrap:anywhere;min-width:0}
+.job{background:var(--well);border:1px solid var(--line);border-radius:var(--r-m);padding:12px;margin-top:10px}
+.job pre{max-height:180px;margin:8px 0 0}
+.imgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:12px;margin-top:12px}
+.imgs figure{margin:0}.imgs img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:var(--r-m);background:#0c0c0d;display:block;cursor:zoom-in;transition:transform .15s var(--ease),filter .15s var(--ease)}
+.imgs img:hover{filter:brightness(1.08)}
+.imgs figcaption{font-size:12px;color:var(--tx3);margin-top:6px;text-transform:capitalize}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.clips{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;margin-top:10px}
+.clip{flex:none;width:170px}
+.clip video{width:170px;aspect-ratio:9/16;border-radius:var(--r-m);background:#000;display:block}
+.scriptbox{min-height:62vh;font:13.5px/1.65 var(--mono);margin-top:10px}
+
+/* revisions */
+.rev{background:var(--well);border:1px solid var(--line);border-radius:var(--r-m);padding:12px 14px;align-self:start}
+.rev>.small:first-child{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--tx2)}
+.rv{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}
+.rv.done span{color:var(--tx4);text-decoration:line-through}
+.rv span{flex:1;overflow-wrap:anywhere;min-width:0}
+.fixline{margin:0 0 10px;padding:9px 12px;border-radius:var(--r-m);background:var(--warn-bg);color:var(--warn);font-size:13px;line-height:1.45}
+.fixline.run{background:var(--info-bg);color:var(--info)}
+
+/* videos player */
+.player{display:grid;grid-template-columns:200px minmax(260px,360px) minmax(0,1fr);gap:14px;margin-top:14px;align-items:start}
+.plist{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:6px;max-height:78vh;overflow:auto}
+.pi{display:flex;justify-content:space-between;align-items:center;gap:6px;width:100%;min-height:34px;border:0;background:none;color:var(--tx2);font-size:13px;text-align:left;padding:6px 10px;border-radius:var(--r-s);cursor:pointer;transition:background .1s var(--ease),color .1s var(--ease)}
+.pi span:first-child{white-space:nowrap}
+.pi:hover{background:var(--hover);color:var(--tx)}
+.pi.on{background:#f2f2f3;color:#131314;font-weight:550}.pi.on .ct{color:#4a4a50}
+.ct.run{color:var(--info)}.pi.on .ct.run{color:#0b4a86}
+.ct.ok{color:var(--ok)}.pi.on .ct.ok{color:#0b6a4a}.fixline.ok{background:var(--ok-bg);color:var(--ok)}
+.ct.warn{color:var(--warn)}.pi.on .ct.warn{color:#7a4e00}
+.pmid{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:12px;position:sticky;top:12px}
+.pmid video{width:100%;aspect-ratio:9/16;max-height:66vh;background:#000;border-radius:var(--r-m);display:block;object-fit:contain}
+.pnow{font-size:12px;color:var(--tx3);text-align:center;margin-top:10px}
+.pmid .takes{justify-content:center}
+.pmid label{font-size:12.5px;color:var(--tx3);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.pside{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:18px;min-width:0}
+.pside h3{margin-bottom:12px}
+.pside .rev{margin-bottom:12px}
+.ptext{max-height:none}
+
+/* statistics */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:16px}
+.tile .n{font-size:28px;font-weight:650;letter-spacing:-.02em;line-height:1.15;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.tile .k{color:var(--tx3);font-size:13px;line-height:1.35}
+.bars{display:flex;align-items:flex-end;gap:4px;height:120px;margin-top:14px}.bars div{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:2px;opacity:.9;transition:opacity .12s var(--ease)}.bars div:hover{opacity:1}.bars div.z{background:#2c2c30}
+.barl{display:flex;gap:4px;margin-top:6px}.barl span{flex:1;text-align:center;font-size:11px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.split{display:flex;height:8px;border-radius:6px;overflow:hidden;margin-top:12px;background:#2c2c30}.split i{display:block;height:100%}
+
+/* picture viewer */
+.big{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:9;cursor:zoom-out;animation:fade .14s var(--ease)}
+.big img{max-width:94vw;max-height:94vh;border-radius:var(--r-m)}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+main.pn{animation:fade .16s var(--ease)}
+
+/* smaller screens */
+@media (max-width:1280px){.player{grid-template-columns:180px minmax(240px,320px) minmax(0,1fr)}}
+@media (max-width:1100px){.scene{grid-template-columns:1fr}.tl{grid-template-columns:repeat(2,minmax(0,1fr))}.player{grid-template-columns:1fr}.pmid{position:static;max-width:420px}.plist{max-height:none;display:flex;flex-wrap:wrap;gap:2px}.pi{width:auto}}
+@media (max-width:900px){
+  .app{grid-template-columns:1fr;padding:8px;gap:8px}
+  .pn{padding:16px 14px;border-radius:var(--r-l)}
+  .side{position:static;min-height:0;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:10px}
+  .side .logo{width:100%;margin:2px 6px 6px}.side .sep,.side #pulled{display:none}
+  .side .nv{width:auto;margin:0}.side .nv .ct{margin-left:4px}
+  .hide-s{display:none}
+  main.pn{overflow-x:auto}
+  .bh h1{font-size:20px}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+}
+@media (max-width:560px){.tl{grid-template-columns:1fr}.det{grid-template-columns:1fr}.acts{flex-wrap:wrap}td,th{padding-left:6px;padding-right:6px}}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+.gate{max-width:440px;margin:12vh auto;text-align:center}.gate h1{font-size:24px;margin:0 0 6px}.gate form{display:flex;gap:8px;margin-top:18px}.gate .btn{min-height:42px;padding:0 18px}.ban{padding:8px 14px;font-size:13px;color:var(--tx3)}.cmd .btn{font-family:inherit}audio{width:100%}.nt{white-space:pre-wrap}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13l2.5-8h11L20 13v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M4 13h5a3 3 0 0 0 6 0h5"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.300 1 2.100h5c0-.8.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.500-4.500"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M16 4v16M4 9h4M4 15h4M16 9h4M16 15h4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4l2.500 5 5.500.8-4 3.900.9 5.500-4.900-2.600-4.900 2.600.9-5.500-4-3.900 5.500-.8z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.200"/><path d="M3 20c0-3.300 2.700-5.500 6-5.500s6 2.200 6 5.500"/><circle cx="17" cy="9" r="2.500"/><path d="M16.500 14.600c2.600.2 4.500 2 4.500 4.900"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20 4L3 11l7 3 3 7z"/><path d="M20 4L10 14"/></symbol>
+<symbol id="i-note" viewBox="0 0 24 24"><path d="M5 5h14v10l-4 4H5z"/><path d="M15 19v-4h4"/></symbol>
+</defs></svg>
+<div class="ban" id="ban">&nbsp;</div>
+<div class="app" id="app"><main class="pn"><p class="small">Loading</p></main></div>
 <script>
-const app=document.getElementById('app');let last='',timer;
-const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(v==null)continue;a in e&&a!=='style'?e[a]=v:e.setAttribute(a,v)}e.append(...k.flat(Infinity).filter(x=>x!=null&&x!==false));return e};
-const here=()=>decodeURIComponent(location.hash.slice(1));
-const money=b=>`${b.credits.toLocaleString()} credits · $${b.usd.toFixed(2)}`;
-const steps=b=>el('div',{className:'steps'},b.steps.map(([n,t,ok])=>el('div',{className:'step'+(ok?' ok':'')},el('b',{},(ok?'✓ ':'')+n),el('span',{className:'dim small'},t))));
-const post=(u,d)=>fetch(u,{method:'POST',headers:{'X-Ovia':'1'},body:JSON.stringify(d)}).then(r=>r.json()).catch(()=>({error:'The board is closed. Type /ovia-ad:board in Claude to open it again.'}));
-function note(b,key){const t=el('textarea',{placeholder:'What should change?','aria-label':'Note for '+(key==='ALL'?'the whole ad':key)}),m=el('span',{className:'small bad',role:'status'});
- const s=el('button',{onclick:async()=>{s.disabled=true;const r=await post('/api/note',{batch:b.batch,key,text:t.value});s.disabled=false;if(r.error){m.textContent=r.error;return}t.value='';load(true)}},'Save note');
- return[b.notes.filter(n=>n.key===key).map(n=>el('div',{className:'note small'+(n.done?' done':'')},(n.done?'Done: ':'')+n.text,n.done?null:el('button',{className:'plain small',onclick:async()=>{await post('/api/unnote',{batch:b.batch,id:n.id});load(true)}},'remove'))),t,el('div',{className:'row'},s,m)]}
-const word={done:'ready',sending:'sending',rendering:'rendering now',failed:'failed',unsure:'check your Kie log','not made':'not made yet'};
-function item(b,x,kind){const media=x.url?(kind==='cast'?el('a',{href:x.url,target:'_blank'},el('img',{src:x.url,alt:x.key,loading:'lazy'})):kind==='voice'?el('audio',{src:x.url,controls:true,preload:'metadata'}):el('video',{src:x.url+'#t=0.1',controls:true,playsInline:true,preload:'metadata'})):el('div',{className:'none'},word[x.state]||x.state);
- return el('div',{className:'card item'},media,el('div',{className:'row'},el('span',{className:'name'},x.key),el('span',{className:'small '+(['failed','unsure'].includes(x.state)?'bad':x.state==='done'?'dim':'wait')},[x.seconds&&x.seconds+' s',x.ver>1&&'version '+x.ver,word[x.state]||x.state].filter(Boolean).join(' · '))),x.err&&x.state!=='done'?el('div',{className:'small bad'},x.err):null,note(b,x.key))}
-function home(d){document.title='Ovia ads';const n=d.batches;app.replaceChildren(el('h1',{},'Ovia ads'),el('div',{className:'dim'},n.length?`${n.length} ad${n.length>1?'s':''} on this computer`:'No ads on this computer yet'),
- ...(n.length?n.map(b=>el('a',{className:'card',href:'#'+encodeURIComponent(b.batch)},el('div',{className:'top'},el('span',{className:'name'},b.name),b.broken?null:el('span',{className:'dim small'},money(b))),b.broken?el('div',{className:'bad small'},b.broken):[el('div',{className:'dim small'},b.format+(b.style?', '+b.style:'')+(b.open?` · ${b.open} open note${b.open>1?'s':''}`:'')),steps(b)])):[el('div',{className:'card banner'},'In Claude, type ',el('code',{},'/ovia-ad:soap'),', ',el('code',{},'/ovia-ad:pixar'),' or ',el('code',{},'/ovia-ad:ugc'),' and paste a script. The ad shows up here.')]))}
-function batch(b){document.title=b.name||'Ovia ads';const back=el('a',{href:'#'},'← All ads');if(b.error||b.broken){app.replaceChildren(back,el('p',{className:'bad'},b.error||b.broken));return}
- const sec=(t,l,k,c='')=>l.length?[el('h2',{},t),el('div',{className:'grid '+c},l.map(x=>item(b,x,k)))]:[];
- app.replaceChildren(back,el('h1',{},b.name),el('div',{className:'dim'},`${b.format}${b.style?', '+b.style:''} · ${money(b)} of $${(b.cap/220).toFixed(0)}`),steps(b),
- ...(b.open?[el('div',{className:'card banner'},`${b.open} open note${b.open>1?'s':''}. Tell Claude: `,el('code',{},`fix the notes on ${b.batch}`),'. It tells you the cost first.')]:[]),
- ...(b.deliver.length?[el('h2',{},'Finished ad'),el('div',{className:'grid'},b.deliver.map(f=>el('div',{className:'card item'},el(f.name.endsWith('.mp3')?'audio':'video',{src:f.url+(f.name.endsWith('.mp3')?'':'#t=0.1'),controls:true,playsInline:true,preload:'metadata'}),el('div',{className:'name small'},f.name),el('a',{className:'small',href:f.url,download:f.name},`Download (${f.mb} MB)`))))]:[]),
- ...sec('Clips',b.take,'take'),...sec('Voice',b.voice,'voice','wide'),...sec('Characters and places',b.cast,'cast','wide'),
- el('h2',{},'Note for the whole ad'),el('div',{className:'card item'},note(b,'ALL')),
- ...(b.script?[el('details',{className:'card'},el('summary',{},'Script'),el('pre',{},b.script))]:[]),...(b.plan?[el('details',{className:'card'},el('summary',{},"Director's script"),el('pre',{},b.plan))]:[]))}
-const busy=()=>[...document.querySelectorAll('video,audio')].some(v=>!v.paused||v.currentTime>0.2)||[...document.querySelectorAll('textarea')].some(t=>t.value||t===document.activeElement);
-async function load(force){clearTimeout(timer);const at=here();try{const r=await fetch(at?'/api/batch/'+encodeURIComponent(at):'/api/batches'),t=await r.text();
- if(at===here()&&(force||!busy())&&(force||t!==last)){last=t;const y=scrollY,o=[...document.querySelectorAll('details')].map(d=>d.open);(at?batch:home)(JSON.parse(t));document.querySelectorAll('details').forEach((d,i)=>d.open=!!o[i]);scrollTo(0,y)}}
- catch(e){if(last!=='closed'){last='closed';app.prepend(el('div',{className:'card banner',role:'alert'},'The board is closed. Type ',el('code',{},'/ovia-ad:board'),' in Claude to open it again.'))}}
- timer=setTimeout(load,5000)}
-addEventListener('hashchange',()=>{last='';load(true);scrollTo(0,0)});load(true);
-</script></body></html>
+const $=(s)=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const ic=(n)=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','ic');const u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#i-'+n);s.append(u);return s};
+const ibtn=(c,i,t)=>{const b=el('button',c);b.append(ic(i),document.createTextNode(t));return b};
+const add=(p,...k)=>{p.append(...k.filter(Boolean));return p};
+const safeUrl=(u)=>{try{const x=new URL(u);return x.protocol==='https:'?x.href:''}catch(e){return ''}};
+const link=(u,t,c)=>{const h=safeUrl(u);if(!h)return null;const a=el('a',c,t);a.href=h;a.target='_blank';a.rel='noopener';return a};
+const usd=(n)=>'$'+(n/H.credits.rate).toFixed(n/H.credits.rate<100?2:0);
+const post=async(u,d)=>{try{return await(await fetch(u,{method:'POST',headers:{'X-Ovia':'1'},body:JSON.stringify(d)})).json()}catch(e){return{error:'The page is closed. Type /ovia-ad:board in Claude to open it again.'}}};
+const copyBtn=(t,label)=>{const b=el('button','btn',label||'Copy');b.onclick=async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(e){b.textContent='Select it and copy'}};return b};
+const cmd=(t)=>add(el('div','cmd'),el('span',null,t),copyBtn(t));
+let H=null,view='home',filt='open',D=null,last='',timer,part=null,changing=false;const DRAFTS={};
+const route=()=>{const p=decodeURIComponent(location.hash.replace(/^#\/?/,'')).split('/');return p[0]==='batch'?{key:p[1],tab:p[2]||'script'}:{list:p[1]||'home'}};
+const bname=(r)=>r.ad?((r.ad.batch?'B'+r.ad.batch+' ':'')+r.ad.title):r.view.name;
+const isL=(r)=>(r.ad&&r.ad.asana_status==='Launched')||(r.mark&&r.mark.mark==='Launched');
+const dayL=(r)=>(r.ad&&r.ad.day_launched)||(r.mark&&r.mark.at)||'';
+const month=()=>new Date().toLocaleDateString('en-CA').slice(0,7);
+const astClass=(s)=>/launch/i.test(s)?'b-done':/progress|review|revision/i.test(s)?'b-prog':'b-new';
+
+function gate(){const m=el('main','pn gate'),f=el('form'),i=el('input','search'),b=el('button','btn main','Open my board'),e=el('div','small err');i.placeholder='Your name in Asana';i.setAttribute('aria-label','Your name in Asana');i.maxLength=60;i.value=changing?H.name:'';e.setAttribute('role','alert');
+ f.onsubmit=async(ev)=>{ev.preventDefault();if(!i.value.trim()){e.textContent='Type your name first.';return}const r=await post('/api/name',{name:i.value});if(r.error){e.textContent=r.error;return}changing=false;last='';load(true)};
+ add(f,i,b);add(m,el('h1',null,"What's your name?"),el('div','small','Type it the way it is in Asana. Your batches come from there.'),f,e);if(changing){const c=el('button','x','Cancel');c.onclick=()=>{changing=false;draw()};m.append(c)}
+ $('#app').style.display='block';$('#app').replaceChildren(m);i.focus()}
+function side(){const s=el('aside','pn side'),A=H.rows.filter(r=>r.ad),O=H.rows.filter(r=>!r.ad),r=route();add(s,el('div','logo','Ovia production system'));
+ for(const[id,icon,t,n]of[['home','home','Home',H.rows.length],['assigned','inbox','Ovia scripts',A.length],['own','bulb','My other ads',O.length]]){const a=el('a','nv'+(!r.key&&view===id?' on':'')),l=el('span','l');a.href='#/list/'+id;add(l,ic(icon),document.createTextNode(t));add(a,l,el('span','ct',String(n)));s.append(a)}
+ const c=el('button','x','Change name');c.onclick=()=>{changing=true;draw()};
+ add(s,el('div','sep'),el('div','small','Signed in as '+H.name),el('div','small',H.pulled?'Asana read '+H.pulled:'Asana not read yet'),c);return s}
+function pullLine(){if(H.pulled)return null;const c=el('div','card');if(H.listening||H.reading)add(c,el('h3',null,'Claude is reading your batches from Asana'),el('div','small','This takes about a minute. The page fills in by itself. Nothing happening? Paste this in Claude:'),cmd('/ovia-ad:board pull'));
+ else add(c,el('h3',null,'Your Asana batches are not here yet'),el('div','small','Paste this in Claude. It reads your tasks and they show up here. Nothing in Asana is changed.'),cmd('/ovia-ad:board pull'));return c}
+function mark(r){const s=el('select');s.setAttribute('aria-label','Finished?');for(const[v,t]of[['','Not finished'],['Done','Done'],['Launched','Launched']]){const o=el('option',null,t);o.value=v;o.selected=v===(r.mark?r.mark.mark:'');s.append(o)}s.onclick=(e)=>e.stopPropagation();s.onchange=async()=>{await post('/api/mark',{key:r.key,mark:s.value});s.blur();load(true)};return s}
+function table(rows,none){const own=view==='own',t=el('table'),h=el('tr');for(const[x,w,c]of own?[['Title',''],['Format','120px','hide-s'],['Cost','110px','hide-s'],['Our status','216px']]:[['Batch','70px'],['Title',''],['Format','108px','hide-s'],['Avatar','138px','hide-s'],['Strategist','92px','hide-s'],['Brief','64px'],['Asana status','152px'],['Our status','190px']]){const th=el('th',c,x);if(w)th.style.width=w;h.append(th)}
+ const b=el('tbody');t.append(add(el('thead'),h),b);if(!rows.length){const td=el('td','empty',none);td.colSpan=8;b.append(add(el('tr'),td))}
+ for(const r of rows){const tr=el('tr','row'),go='#/batch/'+encodeURIComponent(r.key)+'/'+(r.view&&r.view.files?'videos':'script'),rl=(x)=>{const a=el('a','rl',x);a.href=go;return a};tr.onclick=(e)=>{if(!e.target.closest('a,button,select'))location.hash=go};
+  const st=add(el('td'),el('span','bd '+r.auto[1],r.auto[0]),add(el('div'),mark(r)));
+  if(own)add(tr,add(el('td'),rl(r.view.name)),el('td','hide-s',r.view.format||'-'),el('td','hide-s',r.view.credits==null?'-':usd(r.view.credits)),st);
+  else{const a=r.ad,br=add(el('td'),link(a.brief_url,'Open')||el('span','small','-'));add(tr,add(el('td','num'),rl(a.batch?'B'+a.batch:'-')),add(el('td'),rl(a.title),add(el('div','small'),link(a.asana_url,'Asana'))),el('td','hide-s',a.format||'-'),el('td','hide-s',a.avatar||'-'),el('td','hide-s',a.strategist||'-'),br,add(el('td'),el('span','bd '+astClass(a.asana_status),a.asana_status||'-')),st)}b.append(tr)}return t}
+function list(){const m=el('main','pn'),A=H.rows.filter(r=>r.ad),O=H.rows.filter(r=>!r.ad);
+ if(view==='home'){const mm=month(),open=A.filter(r=>!isL(r)),tiles=el('div','tiles'),tile=(k,n,s)=>tiles.append(add(el('div','tile'),el('div','k',k),el('div','n',String(n)),el('div','small',s)));
+  add(m,add(el('div','h2row'),el('h2',null,'Statistics')));tile('Open batches',open.length,'Assigned to you in Asana, not launched yet');tile('Ready to be edited',A.filter(r=>/ready to be edited/i.test(r.ad.asana_status)).length,'Waiting for you to start');
+  tile('In production here',H.rows.filter(r=>r.view&&!isL(r)&&!r.mark).length,'Started on this computer');tile('Launched this month',H.rows.filter(r=>isL(r)&&dayL(r).startsWith(mm)).length,'From Asana and your own marks');
+  tile('Open revisions',H.rows.reduce((n,r)=>n+((r.view&&r.view.open)||0),0),'Notes you wrote that are not fixed yet');tile('Kie spent this month',usd(H.credits.month),H.credits.month.toLocaleString()+' credits, '+H.credits.clips+' clips');
+  add(m,tiles,pullLine());const now=H.rows.filter(r=>!isL(r)&&!r.mark&&(r.view||r.ad&&!/writing copy/i.test(r.ad.asana_status))).slice(0,12);if(A.length){view='assigned';add(m,el('h2',null,'Next up'),table(now.filter(r=>r.ad),'Nothing is waiting for you.'));view='home'}if(O.length){view='own';add(m,el('h2',null,'My other ads'),table(O));view='home'}}
+ if(view==='assigned'){const q=el('input','search');q.id='q';q.placeholder='Search batch number, title or strategist';q.setAttribute('aria-label','Search');q.value=list.q||'';const box=el('div');
+  const body=()=>{const s=q.value.trim().toLowerCase(),hit=(r)=>!s||JSON.stringify([r.ad.batch,r.ad.title,r.ad.strategist,r.ad.format,r.ad.avatar]).toLowerCase().includes(s),mm=month(),f={open:(r)=>!isL(r),mon:(r)=>isL(r)&&dayL(r).startsWith(mm),all:isL},sts=[...new Set(A.filter(r=>!isL(r)).map(r=>r.ad.asana_status).filter(Boolean))];
+   const pills=el('div','pills');for(const[id,t]of[['open','Open'],...sts.map(x=>['s:'+x,x]),['mon','Launched this month'],['all','Launched all time']]){const g=f[id]||((r)=>!isL(r)&&'s:'+r.ad.asana_status===id),p=el('button','pill'+(filt===id?' on':''),t+'  '+A.filter(g).length);p.onclick=()=>{filt=id;body()};pills.append(p)}
+   const g=f[filt]||((r)=>!isL(r)&&'s:'+r.ad.asana_status===filt);box.replaceChildren(pills,add(el('div','h2row'),el('h2',null,'Ovia scripts'),add(el('span','small','Read new ones:  '),copyBtn('/ovia-ad:board pull','Copy the pull line for Claude'))),el('p','sub','Batches your creative strategist assigned to you in Asana. The script is theirs and is never reworded.'),table(A.filter(r=>g(r)&&hit(r)),'No batch matches.'))};
+  q.oninput=()=>{list.q=q.value;body()};body();add(m,q,pullLine(),box)}
+ if(view==='own')add(m,el('h2',null,'My other ads'),el('p','sub','Ads you made with Claude on this computer that are not one of your Asana batches.'),table(O,'None yet.'));
+ return m}
+
+function header(m,r,tab){const a=r.ad,v=r.view,back=el('a','back');back.href='#/list/'+(a?'assigned':'own');add(back,ic('back'),document.createTextNode('All batches'));
+ add(m,back,add(el('div','bh'),el('h1',null,bname(r))),el('div','small',(a?['Ovia script, assigned in Asana',a.format,a.avatar,a.strategist&&'Strategist '+a.strategist]:['Your own ad',v.format]).filter(Boolean).join('  ·  ')));
+ const st=v&&v.steps?v.steps:[['Script','Not here yet',false],['Characters','None yet',false],['Videos','None yet',false],['Delivered','Nothing yet',false]],icons=['doc','users','film','send'],tl=el('div','tl');
+ st.forEach(([n,t,ok],i)=>{const id=n.toLowerCase(),s=el('a','st '+(ok?'ok':'no')+(tab===id?' cur':''));s.href='#/batch/'+encodeURIComponent(r.key)+'/'+id;s.style.cssText='color:inherit;text-decoration:none';add(s,add(el('div','t'),ic(ok?'check':icons[i]),document.createTextNode(n)),el('div','small',t));tl.append(s)});m.append(tl)}
+function details(r){const a=r.ad,v=r.view,c=el('div','card'),g=el('div','det'),row=(k,x)=>{const d=el('div','dr'),w=el('span','v');if(x&&x.nodeType)w.append(x);else w.textContent=x||'-';add(d,el('span','k',k),w);g.append(d)};
+ add(c,add(el('h3'),ic('inbox'),document.createTextNode(a?'Asana details  ·  OVIA | CREATIVE ROADMAP':'Details')),g);
+ if(a){row('Asana status (theirs)',el('span','bd b-gray',a.asana_status||'-'));row('',link(a.asana_url,'Change it in Asana'))}
+ row('Our status (automatic)',el('span','bd '+r.auto[1],r.auto[0]));row('Finished? (your mark)',mark(r));
+ if(a){row('Brief link',link(a.brief_url,'Open the brief'));row('Format',a.format);row('Brief type',a.brief_type);row('Priority',a.priority);row('Strategist',a.strategist);row('Day started',a.day_started);row('Day launched',a.day_launched);row('Avatar',a.avatar);row('Awareness level',a.awareness);row('Batch #',a.batch);row('Naming scheme',el('span','ns',a.naming_scheme||'-'));if(a.naming_scheme)row('',copyBtn(a.naming_scheme,'Copy naming scheme'))}
+ else row('Format',v.format);
+ if(v&&v.credits!=null)row('Kie cost so far',usd(v.credits)+' of '+usd(v.cap));return c}
+function start(r){const a=r.ad,c=el('div','card'),s=el('div','seg'),out=el('div'),f=(a.format+' '+a.title).toLowerCase();let k=/pixar|song|anim|3d/.test(f)?'pixar':/soap|story|movie|drama/.test(f)?'soap':/ugc/.test(f)?'ugc':'soap';
+ const d=()=>{s.replaceChildren(...[['soap','Soap opera'],['pixar','Pixar'],['ugc','UGC']].map(([i,t])=>{const b=el('button',i===k?'on':'',t);b.onclick=()=>{k=i;d()};return b}));out.replaceChildren(cmd('/ovia-ad:'+k+' '+(a.batch?'B'+a.batch+' ':'')+(a.brief_url||'')))};d();
+ return add(c,add(el('h3'),ic('play'),document.createTextNode('Start this batch')),el('div','small','Check the format, then paste the line in a new Claude chat. It stops twice for your yes before it makes anything you did not approve.'),add(el('div','prod'),s),out)}
+const fixLine=(r)=>r.view&&r.view.open?add(el('div','card'),add(el('h3'),ic('note'),document.createTextNode(r.view.open+' open revision'+(r.view.open>1?'s':''))),el('div','small','Paste this in Claude. It tells you the cost and waits for your yes.'),cmd('fix the notes on '+r.folder)):null;
+function rev(r,key,title){const b=el('div','rev'),id=r.folder+'/'+key,t=el('textarea'),e=el('div','small err'),s=ibtn('btn main','plus','Add revision');t.placeholder='What should change?';t.setAttribute('aria-label',title);t.value=DRAFTS[id]||'';t.style.cssText='margin:8px 0;min-height:90px';t.oninput=()=>{DRAFTS[id]=t.value};
+ b.append(add(el('div','small'),ic('note'),document.createTextNode(title)));for(const n of r.view.notes.filter(n=>n.key===key)){const w=el('div','rv'+(n.done?' done':''));w.append(el('span','nt',n.text));if(n.done)w.append(el('span','ct ok','fixed'));else{const x=el('button','x','remove');x.onclick=async()=>{await post('/api/unnote',{batch:r.folder,id:n.id});load(true)};w.append(x)}b.append(w)}
+ s.onclick=async()=>{const x=await post('/api/note',{batch:r.folder,key,text:t.value});if(x.error){e.textContent=x.error;return}delete DRAFTS[id];t.value='';load(true)};return add(b,t,s,e)}
+const pre=(icon,t,x)=>x?add(el('div','card'),add(el('h3'),ic(icon),document.createTextNode(t)),el('pre',null,x)):null;
+const word={done:'ready',sending:'sending',rendering:'rendering',failed:'failed',unsure:'check your Kie log','not made':'no video'};
+const PAGES={script(m,r){add(m,details(r));const v=r.view;if(!v){if(r.ad)m.append(start(r));return}if(v.broken){m.append(el('div','card err',v.broken));return}add(m,fixLine(r),pre('doc',"Director's script",v.plan),pre('doc','Whole script',v.script));if(!v.plan&&!v.script)m.append(el('div','card small','No script here yet. Claude saves it here when you start.'))},
+ characters(m,r){const v=r.view;if(!v||!v.cast||!v.cast.length){m.append(el('div','card small','No characters yet. They show up here when Claude makes them.'));return}const g={},bases=v.cast.map(c=>c.key).filter(k=>/_FACE$/.test(k)).map(k=>k.replace(/_FACE$/,'')).sort((a,b)=>a.length-b.length);
+  for(const c of v.cast){const w=bases.find(b=>c.key===b||c.key.startsWith(b+'_'))||'Places and others';(g[w]=g[w]||[]).push(c)}add(m,fixLine(r));
+  for(const[w,l]of Object.entries(g).sort((a,b)=>(a[0]==='Places and others')-(b[0]==='Places and others'))){const c=el('div','card'),im=el('div','imgs');im.style.gridTemplateColumns='repeat(auto-fill,minmax(230px,1fr))';for(const x of l){const f=el('figure');if(x.url){const i=el('img');i.src=x.url;i.alt=x.key;i.loading='lazy';i.onclick=()=>{const b=el('div','big'),j=el('img');j.src=x.url;b.append(j);b.onclick=()=>b.remove();document.body.append(b)};f.append(i)}else f.append(el('div','empty',word[x.state]==='no video'?'not made yet':word[x.state]||x.state));add(f,el('figcaption',null,x.key.replace(/_/g,' ').toLowerCase()),rev(r,x.key,'Revisions'));im.append(f)}
+   m.append(add(c,add(el('h3'),ic(w==='Places and others'?'home':'users'),document.createTextNode(w==='Places and others'?w:w[0]+w.slice(1).toLowerCase().replace(/_/g,' '))),im))}},
+ videos(m,r){const v=r.view;if(!v||!v.take||!v.take.length){m.append(el('div','card small','No videos yet. They show up here when Claude renders them.'));return}add(m,fixLine(r));const all=[...v.take.map(x=>({...x,k:'v'})),...v.voice.map(x=>({...x,k:'a'}))],w=el('div','player'),nav=el('div','plist'),mid=el('div','pmid'),sd=el('div');if(!all.some(x=>x.key===part))part=all[0].key;
+  const show=()=>{const i=all.findIndex(x=>x.key===part),x=all[i];nav.replaceChildren(...all.map(y=>{const o=v.notes.filter(n=>n.key===y.key&&!n.done).length,b=el('button','pi'+(y.key===part?' on':''));add(b,add(el('span'),ic(y.k==='a'?'mic':'film'),document.createTextNode(' '+y.key)),el('span','ct'+(o?' warn':['failed','unsure'].includes(y.state)?' warn':y.state==='done'?'':' run'),o?o+(o>1?' notes':' note'):y.state==='done'?(y.seconds?y.seconds+' s':''):word[y.state]||y.state));b.onclick=()=>{part=y.key;show()};return b}));
+   const now=el('div','pnow'),tk=el('div','takes'),put=(q)=>{const e=el(x.k==='a'?'audio':'video');e.controls=true;e.playsInline=true;e.preload='metadata';e.src=q.url+(x.k==='a'?'':'#t=0.1');mid.replaceChildren(e,now,ctl,tk);now.textContent=x.key+'  ·  take '+q.ver+'  ·  '+(i+1)+' of '+all.length;tk.replaceChildren(...(x.vers.length>1?x.vers.map(z=>{const b=el('button','tk'+(z===q?' on':''),'take '+z.ver);b.onclick=()=>put(z);return b}):[]))};
+   const ctl=el('div','acts'),pv=ibtn('btn','back','Previous'),nx=ibtn('btn','open','Next');ctl.style.cssText='justify-content:center;margin:8px 0';pv.disabled=!i;nx.disabled=i===all.length-1;pv.onclick=()=>{part=all[i-1].key;show()};nx.onclick=()=>{part=all[i+1].key;show()};add(ctl,pv,nx);
+   if(x.vers.length)put(x.vers[x.vers.length-1]);else mid.replaceChildren(el('div','empty',word[x.state]==='no video'?'Not made yet':word[x.state]||x.state),ctl);
+   sd.className='pside';sd.replaceChildren(add(el('h3'),ic('film'),document.createTextNode(x.key)));if(x.err&&x.state!=='done')sd.append(el('div','fixline',x.err));sd.append(rev(r,x.key,'Revisions for this clip'))};
+  show();add(m,add(w,nav,mid,sd),add(el('div','card'),rev(r,'ALL','Revisions for the whole ad')))},
+ delivered(m,r){const v=r.view,c=el('div','card');add(m,c);add(c,add(el('h3'),ic('send'),document.createTextNode('Delivered files')),el('div','small',v&&v.deliver&&v.deliver.length?'One body file and each hook as its own file. Whole takes in script order, nothing trimmed, ready for your edit.':'Nothing delivered yet.'));if(!v||!v.deliver)return;const w=el('div','clips');w.style.flexWrap='wrap';
+  for(const f of v.deliver){const b=el('div','clip'),e=el(f.name.endsWith('.mp3')?'audio':'video'),a=el('a','btn','Download');e.controls=true;e.preload='metadata';e.src=f.url+(f.name.endsWith('.mp3')?'':'#t=0.1');a.href=f.url;a.download=f.name;const n=el('div','small',f.name+' · '+f.mb+' MB');n.style.cssText='margin:6px 0;overflow-wrap:anywhere';w.append(add(b,e,n,a))}c.append(w)}};
+function batch(r,tab){const m=el('main','pn');if(r.error){add(m,el('div','err',r.error));return m}header(m,r,tab);(PAGES[tab]||PAGES.script)(m,r);return m}
+function draw(){const r=route();document.querySelectorAll('.big').forEach(b=>b.remove());$('#ban').textContent='Your Kie credits today: about '+H.credits.day.toLocaleString()+' ('+usd(H.credits.day)+')  ·  all your ads: '+H.credits.total.toLocaleString()+' ('+usd(H.credits.total)+')';
+ if(!H.name||changing)return gate();$('#app').style.display='';if(!r.key)view=r.list in{home:1,assigned:1,own:1}?r.list:'home';$('#app').replaceChildren(side(),r.key?batch(D,r.tab):list())}
+const busy=()=>changing||[...document.querySelectorAll('video,audio')].some(v=>!v.paused||v.currentTime>.2)||[...document.querySelectorAll('textarea,input,select')].some(t=>t===document.activeElement||(t.matches('textarea,#q')&&t.value))||!!$('.big');
+async function load(force){clearTimeout(timer);const at=location.hash,r=route();try{const a=await(await fetch('/api/home')).text(),b=r.key?await(await fetch('/api/batch/'+encodeURIComponent(r.key))).text():'';
+  if(at===location.hash&&(force||(a+b!==last&&!busy()))){last=a+b;H=JSON.parse(a);D=b?JSON.parse(b):null;const y=scrollY;draw();scrollTo(0,y)}}
+ catch(e){if(!(e instanceof TypeError))throw e;$('#ban').textContent='The page is closed. Type /ovia-ad:board in Claude to open it again.';last=''}
+ timer=setTimeout(load,4000)}
+addEventListener('hashchange',()=>{load(true).then(()=>scrollTo(0,0))});load(true);
+</script>
+</body>
+</html>
