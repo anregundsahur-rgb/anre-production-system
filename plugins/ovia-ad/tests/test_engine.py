@@ -117,7 +117,7 @@ class T(unittest.TestCase):
         root = Path(ov.__file__).parent.parent; t = "".join(f.read_text(encoding="utf-8") for f in root.rglob("*.md"))
         found = set(re.findall(r"plugin:[A-Z_]+\.png", t)); s.assertGreater(len(found), 5)
         for r in found: s.assertTrue(ov.ref_path(s.b, r).exists(), r)
-        for r in set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`\s]+)", t)): s.assertTrue((root / r).exists(), r)
+        for r in set(re.findall(r"\$\{CLAUDE_PLUGIN_ROOT\}/([^`\s\"]+)", t)): s.assertTrue((root / r).exists(), r)
     def test_no_key_in_the_repo(s):
         import re
         for f in Path(ov.__file__).resolve().parents[3].rglob("*"):
@@ -163,6 +163,24 @@ class T(unittest.TestCase):
         s.cfg["format"], s.cfg["style"] = "pixar", "acted"; s.cfg["takes"] = [{"key": "LT1", "seconds": 14, "refs": ["cast/DANA.png"] * 5}]; s.cfg["body"], s.cfg["hooks"] = ["LT1"], {}; s.save()
         (s.d / "prompts" / "LT1.txt").write_text(a, encoding="utf-8"); (s.d / "script.txt").write_text("\n".join(f"X: {x}" for x in ov.spoken(a)))
         s.assertEqual(s.run_("check", s.b), 0, s.out); s.assertNotIn("look", s.out)
+    def test_board(s):
+        import http.client, http.server
+        sys.modules["ovia"] = ov; sp = importlib.util.spec_from_file_location("board", Path(ov.__file__).parent / "board.py"); bo = importlib.util.module_from_spec(sp); sp.loader.exec_module(bo)
+        s.ready(); s.run_("render", s.b); s.run_("join", s.b); (TMP / "KIE_KEY.txt").write_text("KIE_API_KEY=x"); srv = bo.Server(("127.0.0.1", 0), bo.H); port = srv.server_port
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        def go(m, path, body=None, host=None, **h):
+            c = http.client.HTTPConnection("127.0.0.1", port, timeout=5); h = {k.replace("_", "-"): v for k, v in h.items()}; h["Host"] = host or f"localhost:{port}"
+            c.request(m, path, json.dumps(body) if body is not None else None, h); r = c.getresponse(); t = r.read(); c.close(); return r.status, t
+        try:
+            s.assertIn(s.b, [x["batch"] for x in json.loads(go("GET", "/api/batches")[1])["batches"]]); v = json.loads(go("GET", f"/api/batch/{s.b}")[1])
+            s.assertEqual([x[2] for x in v["steps"]], [True] * 4); s.assertEqual(len(v["deliver"]), 2); f = v["take"][0]["url"]
+            s.assertEqual(go("GET", f, Range="bytes=0-9")[0::1][0], 206); s.assertEqual(len(go("GET", f, Range="bytes=0-9")[1]), 10); s.assertEqual(len(go("GET", f)[1]), CLIP.stat().st_size)
+            for p in ("/file/KIE_KEY.txt", f"/file/{s.b}/../KIE_KEY.txt", f"/file/{s.b}/cast/..%2f..%2fKIE_KEY.txt", "/file/ovia.db", f"/file/{s.b}/script.txt"): s.assertEqual(go("GET", p)[0], 404, p)
+            s.assertEqual(go("GET", "/api/batches", host="evil.com")[0], 403); n = {"batch": s.b, "key": "LT1", "text": "<b>show more belly</b>"}
+            s.assertEqual(go("POST", "/api/note", n)[0], 403); s.assertEqual(go("POST", "/api/note", n, X_Ovia="1")[0], 200); s.assertEqual(go("POST", "/api/note", {**n, "key": "NOPE"}, X_Ovia="1")[0], 400)
+            s.run_("notes", s.b); s.assertIn("show more belly", s.out); s.assertIn("94 Kie credits", s.out)
+            s.run_("fix", s.b, "LT1", "--note", "belly"); s.run_("notes", s.b); s.assertIn("0 open notes", s.out)
+        finally: srv.shutdown(); srv.server_close()
     def test_bad_names(s):
         s.assertEqual(s.run_("new", "../evil"), 1); s.assertEqual(s.run_("new", s.b), 1)
 

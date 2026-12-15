@@ -10,6 +10,7 @@
   render BATCH [KEY ...]      make the missing takes, all at the same time, ONE generation each
   fix BATCH KEY --note "..."  one new generation of one take or cast image, after the prompt was edited
   join BATCH                  body + one file per hook, whole takes in script order
+  notes BATCH [--done ID]     the notes the editor wrote on the board
   status BATCH | credits [BATCH]
 
 ONE GENERATION: every paid job is written to the database before it is sent and its Kie task id right after. A job is never sent twice:
@@ -41,6 +42,7 @@ def db():
     c.execute("""CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, batch TEXT, kind TEXT, key TEXT, ver INTEGER, state TEXT,
                  task TEXT, est INTEGER, out TEXT, err TEXT, note TEXT, at TEXT, UNIQUE(batch, kind, key, ver))""")
     c.execute("CREATE TABLE IF NOT EXISTS approvals(batch TEXT, what TEXT, hash TEXT, at TEXT, PRIMARY KEY(batch, what))")
+    c.execute("CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, batch TEXT, key TEXT, text TEXT, at TEXT, done INTEGER DEFAULT 0)")
     c.execute("CREATE TABLE IF NOT EXISTS caps(batch TEXT PRIMARY KEY, cap INTEGER)")
     return c
 
@@ -433,7 +435,9 @@ def c_fix(a):
     if kind != "cast":
         bad = [x for x in checks(a.batch)[1] if x.startswith(a.key + ":")]
         if bad: raise Stop("Not sent. Fix these first:\n  " + "\n  ".join(bad))
-    k, s, m = make(a.batch, kind, item, last["ver"] + 1, a.note); print(f"  [{s}] {k}  {m}"); money(a.batch); return 0 if s == "done" else 1
+    k, s, m = make(a.batch, kind, item, last["ver"] + 1, a.note); print(f"  [{s}] {k}  {m}")
+    if s == "done": c = db(); c.execute("UPDATE notes SET done=1 WHERE batch=? AND key=?", (a.batch, a.key)); c.close()
+    money(a.batch); return 0 if s == "done" else 1
 
 def join_ready():
     py = venv_python()
@@ -526,6 +530,15 @@ def c_status(a):
     for f in sorted((folder(a.batch) / "deliver").glob("*.mp[34]")): print("  delivered", f.name)
     money(a.batch)
 
+def c_notes(a):
+    b = load(a.batch); c = db()
+    if a.done is not None: c.execute("UPDATE notes SET done=1 WHERE batch=? AND id=?", (a.batch, a.done))
+    rows = c.execute("SELECT * FROM notes WHERE batch=? AND done=0 ORDER BY id", (a.batch,)).fetchall(); c.close(); total = 0
+    item = {i["key"]: ("take", i) for i in b["takes"]}; item.update({i["key"]: ("cast", i) for i in b["cast"]}); item.update({i["key"]: ("voice", i) for i in b["narration"]})
+    for r in rows: print(f"  {r['id']}  {r['key']}: {r['text']}")
+    for k in {r["key"] for r in rows} & set(item): total += voice_price(a.batch, item[k][1]) if item[k][0] == "voice" else price(*item[k])
+    print(f"{len(rows)} open notes" + (f", about {total:,} Kie credits (${total / BATCH_CAP * 100:,.2f}) to redo those items once" if total else ""))
+
 def c_credits(a):
     if a.raise_to is not None:
         if not a.batch or a.raise_to < 1: raise Stop("Use: credits BATCH --raise-to 70000")
@@ -548,7 +561,7 @@ def main(argv=None):
     add("setup", c_setup); add("new", c_new, B, (("--name",), {"default": ""}), (("--format",), {"choices": FORMATS, "default": "soap"})); add("voice", c_voice, B); add("check", c_check, B)
     add("approve", c_approve, B, (("what",), {"choices": ["script", "cast"]})); add("cast", c_cast, B)
     add("render", c_render, B, (("keys",), {"nargs": "*"})); add("fix", c_fix, B, (("key",), {}), (("--note",), {"required": True}))
-    add("join", c_join, B); add("status", c_status, B); add("credits", c_credits, (("batch",), {"nargs": "?"}), (("--raise-to",), {"type": int}))
+    add("join", c_join, B); add("status", c_status, B); add("notes", c_notes, B, (("--done",), {"type": int})); add("credits", c_credits, (("batch",), {"nargs": "?"}), (("--raise-to",), {"type": int}))
     a = p.parse_args(argv)
     try: return a.f(a) or 0
     except Stop as e: print("STOP:", e); return 1

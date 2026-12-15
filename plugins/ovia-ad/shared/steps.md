@@ -10,7 +10,7 @@ Batches live in `OviaAds/<BATCH>` in the editor's home folder. `cast`, `voice`, 
 
 ## Steps
 
-**1. Set up.** Run `setup`. If the key is missing, tell the editor the exact file to open and the line to fill in. They paste the key into the file themselves; never ask for it in chat, and never print it. No Python at all: give them the python.org link and stop.
+**1. Set up.** Run `setup`. The editor can see everything on a page in their browser with `/ovia-ad:board`; tell them once. If the key is missing, tell the editor the exact file to open and the line to fill in. They paste the key into the file themselves; never ask for it in chat, and never print it. No Python at all: give them the python.org link and stop.
 
 **2. Script.** If the batch already exists, run `status` and continue from where it stopped. Otherwise ask for whatever is missing: the script, and the batch number. If the script belongs to another format, name the right command (`/ovia-ad:soap`, `/ovia-ad:pixar` or `/ovia-ad:ugc`) and ask before you go on. Run `new BATCH --format <soap, pixar or ugc> --name "BATCH#1530_Title"`, then save the script to `script.txt` word for word.
 If a link cannot be opened, ask them to paste the script.
@@ -26,7 +26,7 @@ Show the editor a short version: one line per take (what we see, who, how many s
 
 **6. Deliver.** `join BATCH`. Send the body and each hook as separate files, each with its own label above it ("Body", "Hook 1"). Start with what it cost (`credits BATCH`). Say plainly that nobody has watched the takes yet; the editor is the reviewer.
 
-**7. Fixes.** The editor names what is wrong. Change only that prompt, run `fix BATCH KEY --note "their words"`, then `join` again. Fix only the takes they name.
+**7. Fixes.** The editor names what is wrong, here or on the board. Run `notes BATCH` to read the notes from the board: show them the list with the cost and wait for their yes before any `fix`. A note on `ALL` is about the whole ad: ask which takes it means, and close it with `notes BATCH --done ID` when it is handled. Change only that prompt, run `fix BATCH KEY --note "their words"`, then `join` again. Fix only the takes they name.
 
 ## Hard rules
 

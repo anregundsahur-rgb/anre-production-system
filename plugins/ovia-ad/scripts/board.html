@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ovia ads</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--card:#151517;--in:#1c1c1f;--line:#2b2b30;--text:#f1f1f3;--dim:#a0a0a8;--ok:#7fe0b8;--wait:#f0c674;--bad:#ff8f8f;--link:#8fc1ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 18px 70px}h1{font-size:24px;margin:0 0 2px}h2{font-size:17px;margin:30px 0 10px}.dim{color:var(--dim)}.small{font-size:13px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:15px}a.card{display:block;color:inherit;margin-top:12px}a.card:hover{border-color:#55555e;text-decoration:none}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.name{font-weight:650;overflow-wrap:anywhere}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.step{background:var(--in);border-radius:9px;padding:9px 11px}.step b{display:block;font-size:14px}.step.ok b{color:var(--ok)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(225px,1fr))}.wide{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.item{display:flex;flex-direction:column;gap:9px}video,img{width:100%;border-radius:8px;background:#000;display:block}video{aspect-ratio:9/16;max-height:520px}audio{width:100%}
+.none{aspect-ratio:16/9;display:grid;place-items:center;background:var(--in);border-radius:8px;color:var(--dim);text-align:center;padding:12px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.bad{color:var(--bad)}.wait{color:var(--wait)}
+textarea{width:100%;min-height:62px;resize:vertical;background:var(--in);color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}
+button{background:#ececf0;color:#111;border:0;border-radius:8px;padding:7px 14px;font:inherit;font-weight:600;cursor:pointer}button.plain{background:none;color:var(--dim);padding:0 4px;font-weight:400}
+.note{border-left:3px solid var(--wait);padding:3px 0 3px 10px;overflow-wrap:anywhere;white-space:pre-wrap}.note.done{border-color:var(--ok);color:var(--dim)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:10px 0 0}details{margin-top:10px}summary{cursor:pointer}.banner{border-color:var(--wait);margin-top:14px}code{background:var(--in);padding:2px 6px;border-radius:5px}
+@media(max-width:640px){.steps{grid-template-columns:1fr 1fr}}
+</style></head><body><main id="app"><p class="dim">Loading…</p></main>
+<script>
+const app=document.getElementById('app');let last='',timer;
+const el=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p)){if(v==null)continue;a in e&&a!=='style'?e[a]=v:e.setAttribute(a,v)}e.append(...k.flat(Infinity).filter(x=>x!=null&&x!==false));return e};
+const here=()=>decodeURIComponent(location.hash.slice(1));
+const money=b=>`${b.credits.toLocaleString()} credits · $${b.usd.toFixed(2)}`;
+const steps=b=>el('div',{className:'steps'},b.steps.map(([n,t,ok])=>el('div',{className:'step'+(ok?' ok':'')},el('b',{},(ok?'✓ ':'')+n),el('span',{className:'dim small'},t))));
+const post=(u,d)=>fetch(u,{method:'POST',headers:{'X-Ovia':'1'},body:JSON.stringify(d)}).then(r=>r.json()).catch(()=>({error:'The board is closed. Type /ovia-ad:board in Claude to open it again.'}));
+function note(b,key){const t=el('textarea',{placeholder:'What should change?','aria-label':'Note for '+(key==='ALL'?'the whole ad':key)}),m=el('span',{className:'small bad',role:'status'});
+ const s=el('button',{onclick:async()=>{s.disabled=true;const r=await post('/api/note',{batch:b.batch,key,text:t.value});s.disabled=false;if(r.error){m.textContent=r.error;return}t.value='';load(true)}},'Save note');
+ return[b.notes.filter(n=>n.key===key).map(n=>el('div',{className:'note small'+(n.done?' done':'')},(n.done?'Done: ':'')+n.text,n.done?null:el('button',{className:'plain small',onclick:async()=>{await post('/api/unnote',{batch:b.batch,id:n.id});load(true)}},'remove'))),t,el('div',{className:'row'},s,m)]}
+const word={done:'ready',sending:'sending',rendering:'rendering now',failed:'failed',unsure:'check your Kie log','not made':'not made yet'};
+function item(b,x,kind){const media=x.url?(kind==='cast'?el('a',{href:x.url,target:'_blank'},el('img',{src:x.url,alt:x.key,loading:'lazy'})):kind==='voice'?el('audio',{src:x.url,controls:true,preload:'metadata'}):el('video',{src:x.url+'#t=0.1',controls:true,playsInline:true,preload:'metadata'})):el('div',{className:'none'},word[x.state]||x.state);
+ return el('div',{className:'card item'},media,el('div',{className:'row'},el('span',{className:'name'},x.key),el('span',{className:'small '+(['failed','unsure'].includes(x.state)?'bad':x.state==='done'?'dim':'wait')},[x.seconds&&x.seconds+' s',x.ver>1&&'version '+x.ver,word[x.state]||x.state].filter(Boolean).join(' · '))),x.err&&x.state!=='done'?el('div',{className:'small bad'},x.err):null,note(b,x.key))}
+function home(d){document.title='Ovia ads';const n=d.batches;app.replaceChildren(el('h1',{},'Ovia ads'),el('div',{className:'dim'},n.length?`${n.length} ad${n.length>1?'s':''} on this computer`:'No ads on this computer yet'),
+ ...(n.length?n.map(b=>el('a',{className:'card',href:'#'+encodeURIComponent(b.batch)},el('div',{className:'top'},el('span',{className:'name'},b.name),b.broken?null:el('span',{className:'dim small'},money(b))),b.broken?el('div',{className:'bad small'},b.broken):[el('div',{className:'dim small'},b.format+(b.style?', '+b.style:'')+(b.open?` · ${b.open} open note${b.open>1?'s':''}`:'')),steps(b)])):[el('div',{className:'card banner'},'In Claude, type ',el('code',{},'/ovia-ad:soap'),', ',el('code',{},'/ovia-ad:pixar'),' or ',el('code',{},'/ovia-ad:ugc'),' and paste a script. The ad shows up here.')]))}
+function batch(b){document.title=b.name||'Ovia ads';const back=el('a',{href:'#'},'← All ads');if(b.error||b.broken){app.replaceChildren(back,el('p',{className:'bad'},b.error||b.broken));return}
+ const sec=(t,l,k,c='')=>l.length?[el('h2',{},t),el('div',{className:'grid '+c},l.map(x=>item(b,x,k)))]:[];
+ app.replaceChildren(back,el('h1',{},b.name),el('div',{className:'dim'},`${b.format}${b.style?', '+b.style:''} · ${money(b)} of $${(b.cap/220).toFixed(0)}`),steps(b),
+ ...(b.open?[el('div',{className:'card banner'},`${b.open} open note${b.open>1?'s':''}. Tell Claude: `,el('code',{},`fix the notes on ${b.batch}`),'. It tells you the cost first.')]:[]),
+ ...(b.deliver.length?[el('h2',{},'Finished ad'),el('div',{className:'grid'},b.deliver.map(f=>el('div',{className:'card item'},el(f.name.endsWith('.mp3')?'audio':'video',{src:f.url+(f.name.endsWith('.mp3')?'':'#t=0.1'),controls:true,playsInline:true,preload:'metadata'}),el('div',{className:'name small'},f.name),el('a',{className:'small',href:f.url,download:f.name},`Download (${f.mb} MB)`))))]:[]),
+ ...sec('Clips',b.take,'take'),...sec('Voice',b.voice,'voice','wide'),...sec('Characters and places',b.cast,'cast','wide'),
+ el('h2',{},'Note for the whole ad'),el('div',{className:'card item'},note(b,'ALL')),
+ ...(b.script?[el('details',{className:'card'},el('summary',{},'Script'),el('pre',{},b.script))]:[]),...(b.plan?[el('details',{className:'card'},el('summary',{},"Director's script"),el('pre',{},b.plan))]:[]))}
+const busy=()=>[...document.querySelectorAll('video,audio')].some(v=>!v.paused||v.currentTime>0.2)||[...document.querySelectorAll('textarea')].some(t=>t.value||t===document.activeElement);
+async function load(force){clearTimeout(timer);const at=here();try{const r=await fetch(at?'/api/batch/'+encodeURIComponent(at):'/api/batches'),t=await r.text();
+ if(at===here()&&(force||!busy())&&(force||t!==last)){last=t;const y=scrollY,o=[...document.querySelectorAll('details')].map(d=>d.open);(at?batch:home)(JSON.parse(t));document.querySelectorAll('details').forEach((d,i)=>d.open=!!o[i]);scrollTo(0,y)}}
+ catch(e){if(last!=='closed'){last='closed';app.prepend(el('div',{className:'card banner',role:'alert'},'The board is closed. Type ',el('code',{},'/ovia-ad:board'),' in Claude to open it again.'))}}
+ timer=setTimeout(load,5000)}
+addEventListener('hashchange',()=>{last='';load(true);scrollTo(0,0)});load(true);
+</script></body></html>
