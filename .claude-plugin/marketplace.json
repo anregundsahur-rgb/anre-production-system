@@ -1,0 +1,8 @@
+{
+  "name": "anre-production-system",
+  "owner": { "name": "Anre" },
+  "description": "Anre's Ovia ad production workflows",
+  "plugins": [
+    { "name": "ovia-ad", "source": "./plugins/ovia-ad", "description": "Make an Ovia soap opera ad from a script: director's script, cast, one render per take, joined body and hooks." }
+  ]
+}

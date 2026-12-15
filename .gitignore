@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+KIE_KEY.txt
+.env
+ovia.db*
+.DS_Store
