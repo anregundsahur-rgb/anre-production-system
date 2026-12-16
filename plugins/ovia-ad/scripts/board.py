@@ -252,9 +252,11 @@ def start(d):
             return desk.press("bonus", key, title=title_of(r), note=note, near=str(d.get("near", ""))[:40], images=pics(key, d))
         x = extras(key, r["ad"])
         if not r["ad"] or r["ad"].get("role", "editor") != "editor": raise ovia.Stop("Only the editor of a batch can launch it.")
-        if not x["ready"]: raise ovia.Stop("Get the Frame.io folder ready first.")
         if r["ad"]["asana_status"] in ("Launched", "Ready For Launch"): raise ovia.Stop(f"Asana already says {r['ad']['asana_status']}.")
         if d.get("sure") is not True: raise ovia.Stop("Confirm it first.")
+        p = desk.last().get(f"launch {key}")
+        if p and p["state"] in desk.OPEN: raise ovia.Stop("This batch is already on its way.")
+        frameio(key, r["ad"]); x = extras(key, r["ad"])      # the newest finished videos, named for Frame.io
         return desk.press("launch", key, folder=x["folder"], count=len(x["ready"]), asana=r["ad"]["asana_url"])
     if what in ("batch", "fix"):
         r = next((r for r in board() if r["key"] == key), None)

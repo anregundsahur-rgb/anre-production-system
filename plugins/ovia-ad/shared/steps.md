@@ -31,6 +31,7 @@ Show the editor a short version: one line per take (what we see, who, how many s
 **5. Render.** After their yes: `approve BATCH cast`, then `render BATCH`. Every take is made at the same time, one time.
 
 **6. Deliver.** `join BATCH`. Send the body and each hook as separate files, each with its own label above it ("Body", "Hook 1"). Start with what it cost (`credits BATCH`). Say plainly that nobody has watched the takes yet; the editor is the reviewer.
+Then Asana, only for a batch that is a task assigned to this person: if its Status is Ready To Be Edited, set it to In Progress (they are editing now), read it back, and run `desk.py asana BATCH "In Progress"`. Any other status: change nothing. No Asana connector here: skip it.
 
 **7. Fixes.** The editor names what is wrong, here or on the board. Run `notes BATCH` to read the notes from the board: show them the list with the cost and wait for their yes before any `fix`. A note on `ALL` is about the whole ad: ask which takes it means, and close it with `notes BATCH --done ID` when it is handled. Change only that prompt, run `fix BATCH KEY --note "their words"`, then `join` again. Fix only the takes they name. A picture that belongs to a note is printed under it: look at it first. The editor can also pick an earlier version on the page; `join` uses that one.
 

@@ -7,12 +7,14 @@
   desk.py again ID                 put a press back in the line
   desk.py handed ID CHAT_ID        that batch now has its own chat
   desk.py done ID "what happened"  |  desk.py fail ID "why"
+  desk.py step ID uploading|checking "text"   where a launch is, for the page
   desk.py spare add CHAT_ID | take KEY "TITLE" | drop CHAT_ID | list
   desk.py script add FILE --title T --format soap|pixar|ugc|talking --ref AD_ID_OR_LINK_OR_FILE [--why W]
   desk.py script text ID FILE      a new version of that script
   desk.py script set ID [--batch N] [--naming S] [--asana URL] [--brief URL]
   desk.py script list | show ID
   desk.py brief KEY FILE           save the script read from a batch's brief, word for word
+  desk.py asana KEY "STATUS"       copy a batch's Asana status to the page, after Asana was changed and read back
   desk.py frameio KEY LINK         the web link of that batch's own folder on Frame.io, for the page
   desk.py ideas FILE | results FILE   put found ideas, or results of launched ads, on the page (JSON)
   desk.py people "A" "B" ...     names to choose from on the page, the first time
@@ -104,6 +106,13 @@ def folder_link(key, u=None):
     u = str(u).strip().split("?")[0].split("#")[0].rstrip("/")
     if not FOLDER.fullmatch(u): raise ovia.Stop("Open the batch's folder on Frame.io and copy the link from the address bar.")
     write("frameio.json", {**all_, key: u}); return u
+STATUSES = ("Writing Copy", "Ready To Be Edited", "In Progress", "Pending Review", "In Revisions", "Ready For Launch", "Launched")
+def asana_status(key, status):
+    """The page's copy of one batch's status, after Asana itself was changed and read back."""
+    if status not in STATUSES: raise ovia.Stop("Use one of: " + ", ".join(STATUSES))
+    d = read("asana.json", {}); r = next((r for r in d.get("ads", []) if key == "B" + str(r["batch"])), None)
+    if not r: raise ovia.Stop("That batch is not on the page.")
+    r["asana_status"] = status; write("asana.json", d)
 def brief_script(key):
     f = ovia.HOME / "briefs" / f"{key}.txt"; return f.read_text(encoding="utf-8") if f.is_file() else ""
 TEXT = lambda x, n: " ".join(str(x if x is not None else "").split())[:n]
@@ -186,9 +195,11 @@ def main(a):
     add("next"); add("presses"); add("again").add_argument("id", type=int)
     q = add("handed"); q.add_argument("id", type=int); q.add_argument("chat")
     for x in ("done", "fail"): q = add(x); q.add_argument("id", type=int); q.add_argument("text")
+    q = add("step"); q.add_argument("id", type=int); q.add_argument("name", choices=["uploading", "checking"]); q.add_argument("text")
     q = add("spare"); q.add_argument("what", choices=["add", "take", "drop", "list"]); q.add_argument("rest", nargs="*")
     q = add("brief"); q.add_argument("key"); q.add_argument("file")
     q = add("frameio"); q.add_argument("key"); q.add_argument("link")
+    q = add("asana"); q.add_argument("key"); q.add_argument("status")
     for x in ("ideas", "results"): add(x).add_argument("file")
     add("people").add_argument("names", nargs="+")
     q = add("learn"); q.add_argument("what", choices=["add", "list", "drop"]); q.add_argument("text", nargs="?", default=""); q.add_argument("--batch", default="")
@@ -213,6 +224,8 @@ def main(a):
             with db() as c: rows = c.execute("SELECT * FROM presses WHERE state IN ('waiting','taken') ORDER BY id").fetchall()
             for r in rows: print(f"  {r['id']}  {r['action']} {r['key']}  {r['state']}  {r['at']}")
             print(f"{len(rows)} open")
+        elif o.cmd == "step": set_press(o.id, "taken", o.name + "|" + o.text); print("saved")
+        elif o.cmd == "asana": asana_status(o.key, o.status); print("saved")
         elif o.cmd == "frameio": folder_link(o.key, o.link); print("saved")
         elif o.cmd == "again": set_press(o.id, "waiting"); print("back in the line")
         elif o.cmd in ("done", "fail"): set_press(o.id, "done" if o.cmd == "done" else "failed", o.text); print("saved")
