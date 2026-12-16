@@ -13,6 +13,7 @@
   desk.py script set ID [--batch N] [--naming S] [--asana URL] [--brief URL]
   desk.py script list | show ID
   desk.py brief KEY FILE           save the script read from a batch's brief, word for word
+  desk.py frameio KEY LINK         the web link of that batch's own folder on Frame.io, for the page
   desk.py ideas FILE | results FILE   put found ideas, or results of launched ads, on the page (JSON)
   desk.py people "A" "B" ...     names to choose from on the page, the first time
   desk.py learn add "the rule" [--batch B] | list | drop ID   what this person corrected; read it before writing or making anything
@@ -95,6 +96,14 @@ def learnings():
     with db() as c: return [dict(r) for r in c.execute("SELECT * FROM learnings ORDER BY id DESC")]
 def files(key, kind):
     d = ovia.HOME / "uploads" / key / kind; return sorted((p for p in d.glob("*") if p.is_file() and not p.name.startswith(".") and p.suffix != ".part"), key=lambda p: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", p.name)]) if d.is_dir() else []
+FOLDER = re.compile(r"https://next\.frame\.io/project/[0-9a-f-]{36}/[0-9a-f-]{36}")
+def folder_link(key, u=None):
+    """The batch's own folder on Frame.io. With a link: keep it."""
+    all_ = read("frameio.json", {})
+    if u is None: return all_.get(key, "")
+    u = str(u).strip().split("?")[0].split("#")[0].rstrip("/")
+    if not FOLDER.fullmatch(u): raise ovia.Stop("Open the batch's folder on Frame.io and copy the link from the address bar.")
+    write("frameio.json", {**all_, key: u}); return u
 def brief_script(key):
     f = ovia.HOME / "briefs" / f"{key}.txt"; return f.read_text(encoding="utf-8") if f.is_file() else ""
 TEXT = lambda x, n: " ".join(str(x if x is not None else "").split())[:n]
@@ -179,6 +188,7 @@ def main(a):
     for x in ("done", "fail"): q = add(x); q.add_argument("id", type=int); q.add_argument("text")
     q = add("spare"); q.add_argument("what", choices=["add", "take", "drop", "list"]); q.add_argument("rest", nargs="*")
     q = add("brief"); q.add_argument("key"); q.add_argument("file")
+    q = add("frameio"); q.add_argument("key"); q.add_argument("link")
     for x in ("ideas", "results"): add(x).add_argument("file")
     add("people").add_argument("names", nargs="+")
     q = add("learn"); q.add_argument("what", choices=["add", "list", "drop"]); q.add_argument("text", nargs="?", default=""); q.add_argument("--batch", default="")
@@ -203,6 +213,7 @@ def main(a):
             with db() as c: rows = c.execute("SELECT * FROM presses WHERE state IN ('waiting','taken') ORDER BY id").fetchall()
             for r in rows: print(f"  {r['id']}  {r['action']} {r['key']}  {r['state']}  {r['at']}")
             print(f"{len(rows)} open")
+        elif o.cmd == "frameio": folder_link(o.key, o.link); print("saved")
         elif o.cmd == "again": set_press(o.id, "waiting"); print("back in the line")
         elif o.cmd in ("done", "fail"): set_press(o.id, "done" if o.cmd == "done" else "failed", o.text); print("saved")
         elif o.cmd == "handed":

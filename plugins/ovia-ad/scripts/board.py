@@ -197,7 +197,7 @@ def extras(key, ad):
     """What belongs to a batch besides the clips: the strategist's script, their own pictures, the finished edits and the Frame.io folder."""
     f = lambda k: [{"name": p.name, "url": up(p), "mb": round(p.stat().st_size / 1e6, 1)} for p in desk.files(key, k)]
     out = ovia.HOME / "Frame.io" / scheme(key, ad) if scheme(key, ad) else None
-    return {"brief": desk.brief_script(key), "person": f("person"), "final": f("final"), "scheme": scheme(key, ad), "ready": sorted(p.name for p in out.glob("*") if p.is_file()) if out and out.is_dir() else [], "folder": str(out or "")}
+    return {"brief": desk.brief_script(key), "person": f("person"), "final": f("final"), "scheme": scheme(key, ad), "ready": sorted(p.name for p in out.glob("*") if p.is_file()) if out and out.is_dir() else [], "folder": str(out or ""), "link": desk.folder_link(key)}
 def scheme(key, ad):
     s = (ad or {}).get("naming_scheme") or next((x["naming"] for x in desk.scripts() if x["batch"] and key == "B" + x["batch"]), ""); return s if re.fullmatch(r"BATCH#\d{1,5}-[A-Za-z0-9_-]{3,160}", s) else ""
 def frameio(key, ad):
@@ -455,11 +455,12 @@ class H(BaseHTTPRequestHandler):
             if not t: return self.send({"error": "Write the rule first."}, code=400)
             with desk.db() as c: c.execute("INSERT INTO learnings(text,batch,at) VALUES(?,?,?)", (t, str(d.get("batch", ""))[:40], ovia.now()))
             return self.send({"ok": 1})
-        if self.path in ("/api/ready", "/api/folder", "/api/unfile"):
+        if self.path in ("/api/ready", "/api/folder", "/api/unfile", "/api/frameio"):
             r = next((r for r in board() if r["key"] == d.get("key")), None)
             if not r: return self.send({"error": "That batch is not on your page."}, code=404)
             try:
                 if self.path == "/api/ready": return self.send({"ok": 1, "n": frameio(r["key"], r["ad"])})
+                if self.path == "/api/frameio": desk.folder_link(r["key"], d.get("url", "")); return self.send({"ok": 1})
                 if self.path == "/api/folder":
                     x = extras(r["key"], r["ad"])
                     if not x["ready"]: raise ovia.Stop("The folder is not made yet.")
