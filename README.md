@@ -40,7 +40,8 @@ Type `/ovia-ad:run` in a chat and leave that chat open. It listens to your page:
 3. Check the type and press **Start**. The batch gets its own chat. Say yes twice there: to the director's script, then to the characters.
 4. **Videos:** watch every clip. Write, speak or add a picture of what is wrong, then press Fix. The chat shows the cost and waits for your yes. You can also pick an earlier version, or ask for one bonus clip.
 5. **Delivered:** download the files and edit them.
-6. **Final edits:** add your finished videos. One button names them and puts them in a folder for Frame.io. Upload that folder and set Ready For Launch in Asana yourself.
+6. **Final edits:** add your finished videos. One button names them and puts them in a folder for Frame.io.
+7. **Ready to launch:** only on batches you edit. It asks you once more, then Claude uploads the folder to Frame.io in your Chrome and sets that one batch to Ready For Launch in Asana. **The ads then go live by themselves and spend real money**, so watch every video first. You need to be signed in to Frame.io.
 
 **Learnings:** add a rule any time. Claude reads them before every script and every clip.
 
@@ -67,7 +68,7 @@ In a terminal: `/plugin marketplace add anregundsahur-rgb/anre-production-system
 - A batch stops at $100 (about 22,000 Kie credits, 7 min 45 s of video), counted on your own computer. Only Anre raises it. 45 seconds of video is about 2,100 credits.
 - Nobody checks the clips before you. Watch everything before it goes out.
 - The passcode locks your page. It does not lock the files in the folder `OviaAds`: lock your computer when you walk away.
-- Nothing here launches an ad. "Ready For Launch" is set by a person.
+- Nothing launches by itself. Only your press on Ready to launch, confirmed a second time, sends that one batch out.
 - Your page, likes, scripts and videos stay on your computer, in the folder `OviaAds`. The swipe app works while your computer is on.
 
 ## Optional: Asana by itself every 5 minutes

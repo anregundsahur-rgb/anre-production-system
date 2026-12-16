@@ -16,4 +16,4 @@ Only for a script with a press that says `upload`: the person pressed "Approve a
 10. **Check the task.** Assignee must be this person. Empty: assign this task to them (`desk who` has the Asana id) and read it back. Somebody else: do not change it, say so. Strategist field = this person. Fill in NAMING SCHEME if it is empty. Touch no other task.
 11. `desk script set ID --asana URL`, read their batches from Asana once (`skills/board/SKILL.md`), then `desk done PRESS "It is batch B<number>, with you as creative strategist and editor."`
 
-**Never set "Ready For Launch"**, here or in Asana. It starts spending real ad money. A person does that.
+**Never set "Ready For Launch"** as part of this. It starts spending real ad money. Only a Ready to launch press does that, by `launch.md`.

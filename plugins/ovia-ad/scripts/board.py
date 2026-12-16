@@ -23,7 +23,7 @@ KINDS = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg", ".jpg":
 PIC, FILM = (".png", ".jpg", ".jpeg", ".webp"), (".mp4", ".mov", ".m4v", ".webm")
 TAKES = {"note": (PIC, 20), "person": (PIC, 20), "ref": (FILM, 500), "final": (FILM + PIC, 20000)}      # what may be uploaded, and its limit in MB
 PROJECT = "OVIA | CREATIVE ROADMAP"
-LAUNCH = False      # the Ready to launch button spends real ad money: stays off until Anre turns it on for the team
+LAUNCH = True       # the Ready to launch button spends real ad money. Anre turned it on for the team 2026-12-17; False hides it and refuses the press
 VERSION = json.loads((Path(__file__).resolve().parents[1] / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
 LATEST = "https://raw.githubusercontent.com/anregundsahur-rgb/anre-production-system/main/plugins/ovia-ad/.claude-plugin/plugin.json"
 DOLLAR = ovia.BATCH_CAP / 100
