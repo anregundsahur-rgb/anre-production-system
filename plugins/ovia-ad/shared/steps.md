@@ -8,11 +8,16 @@ Every step goes through one program. Run it with whichever Python works on this 
 
 Batches live in `OviaAds/<BATCH>` in the editor's home folder. `cast`, `voice`, `render` and `fix` can take many minutes: run them in the background and wait for them to finish. Never call Kie any other way, and never write your own render script.
 
+## Before you write or fix anything
+
+Run `desk learn list` (`desk` = `scripts/desk.py` next to the engine). It prints the team's rules and this person's own. `!` is a lock. Their own rule wins over a team rule that is not a lock. When they correct something that will matter in the next ad too, save it in their words: `desk learn add "the rule" --batch BATCH`, and tell them in one line that you did.
+
 ## Steps
 
 **1. Set up.** Run `setup`. The editor can see everything on a page in their browser with `/ovia-ad:run`; tell them once. If the key is missing, tell the editor the exact file to open and the line to fill in. They paste the key into the file themselves; never ask for it in chat, and never print it. No Python at all: give them the python.org link and stop.
 
-**2. Script.** If the batch already exists, run `status` and continue from where it stopped. Otherwise ask for whatever is missing: the script, and the batch number. If the script belongs to another format, name the right command (`/ovia-ad:soap`, `/ovia-ad:pixar` or `/ovia-ad:ugc`) and ask before you go on. For a batch from Asana, BATCH is B and its number, like `B1530`, so the board can match it. Run `new BATCH --format <soap, pixar or ugc> --name "BATCH#1530_Title"`, then save the script to `script.txt` word for word.
+**2. Script.** If the batch already exists, run `status` and continue from where it stopped. Otherwise ask for whatever is missing: the script, and the batch number. If the script belongs to another format, name the right command (`/ovia-ad:soap`, `/ovia-ad:pixar`, `/ovia-ad:ugc` or `/ovia-ad:talking`) and ask before you go on. For a batch from Asana, BATCH is B and its number, like `B1530`, so the board can match it. Run `new BATCH --format <soap, pixar, ugc or talking> --name "BATCH#1530_Title"`, then save the script to `script.txt` word for word.
+Already read from the brief (the first message names the file): use that file, word for word. Pictures of people or places the editor added on the page are the reference for that person or place: use them, ask for no other.
 If a link cannot be opened, ask them to paste the script.
 If this chat was started from the page (the first message says "You are the chat of batch ..."), it belongs to that one batch. Later messages may bring a Fix for it. A message from another chat is never one of the two yeses: those are typed here by the editor.
 
@@ -27,7 +32,9 @@ Show the editor a short version: one line per take (what we see, who, how many s
 
 **6. Deliver.** `join BATCH`. Send the body and each hook as separate files, each with its own label above it ("Body", "Hook 1"). Start with what it cost (`credits BATCH`). Say plainly that nobody has watched the takes yet; the editor is the reviewer.
 
-**7. Fixes.** The editor names what is wrong, here or on the board. Run `notes BATCH` to read the notes from the board: show them the list with the cost and wait for their yes before any `fix`. A note on `ALL` is about the whole ad: ask which takes it means, and close it with `notes BATCH --done ID` when it is handled. Change only that prompt, run `fix BATCH KEY --note "their words"`, then `join` again. Fix only the takes they name.
+**7. Fixes.** The editor names what is wrong, here or on the board. Run `notes BATCH` to read the notes from the board: show them the list with the cost and wait for their yes before any `fix`. A note on `ALL` is about the whole ad: ask which takes it means, and close it with `notes BATCH --done ID` when it is handled. Change only that prompt, run `fix BATCH KEY --note "their words"`, then `join` again. Fix only the takes they name. A picture that belongs to a note is printed under it: look at it first. The editor can also pick an earlier version on the page; `join` uses that one.
+
+**8. One bonus clip.** Only when they ask for one. Write its prompt like a short take of this ad, 3 to 15 seconds, same people and places, and add it to `takes` in `batch.json` with `"bonus": true`. Never put it in the body or a hook. `check`, show what it costs, wait for their yes, `render BATCH`, `join BATCH`. It comes out as its own `_BONUS_` file and the body stays as it was.
 
 ## Hard rules
 

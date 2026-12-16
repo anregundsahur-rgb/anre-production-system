@@ -35,7 +35,7 @@
 - Every cast item and every take has its prompt in `prompts/<KEY>.txt`.
 - `refs` order is the Image1, Image2 ... order in that prompt.
 - A hook holds only its own take and its own cards, never the body.
-- `format` is `soap`, `pixar` or `ugc`. `new` fills it in.
+- `format` is `soap`, `pixar`, `ugc` or `talking`. `new` fills it in.
 
 ## director_script.md
 Title, then one table row per take (`| Take | Sec | Places | People | What we see |`), the cards and where they go, and the order of the body and hooks. This is what the editor says yes to.
