@@ -1,6 +1,8 @@
 {
   "name": "ovia-ad",
-  "version": "0.5.0",
-  "description": "Make an Ovia soap opera, Pixar or UGC ad from a script: director's script, cast, one render per take, joined body and hooks.",
-  "author": { "name": "Anre" }
+  "version": "0.6.0",
+  "description": "The Ovia Production System: a page with your Asana batches, a swipe app with winning ads, scripts you approve, a Claude chat per batch, and soap opera, Pixar and UGC ads made from a script.",
+  "author": {
+    "name": "Anre"
+  }
 }

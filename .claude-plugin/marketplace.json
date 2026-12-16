@@ -1,8 +1,8 @@
 {
   "name": "anre-production-system",
   "owner": { "name": "Anre" },
-  "description": "Anre's Ovia ad production workflows",
+  "description": "Ovia Production System",
   "plugins": [
-    { "name": "ovia-ad", "source": "./plugins/ovia-ad", "description": "Make an Ovia soap opera, Pixar or UGC ad from a script: director's script, cast, one render per take, joined body and hooks." }
+    { "name": "ovia-ad", "source": "./plugins/ovia-ad", "description": "Your page, your swipe app, scripts you approve, a Claude chat per batch, and soap opera, Pixar and UGC ads." }
   ]
 }

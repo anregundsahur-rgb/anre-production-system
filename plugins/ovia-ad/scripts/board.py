@@ -13,12 +13,13 @@ import contextlib, hashlib, json, os, re, subprocess, sys, threading, time, urll
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ovia
+import ads, desk, ovia
+from desk import read, write, set_me, ask
 
-PORTS, IDLE = range(8796, 8806), 7200
+PORTS, IDLE = desk.PORTS, 7200
 KINDS = {".mp4": "video/mp4", ".png": "image/png", ".mp3": "audio/mpeg"}
 DOLLAR = ovia.BATCH_CAP / 100
-def build(): return hashlib.sha1(b"".join((Path(__file__).resolve().parent / n).read_bytes() for n in ("board.py", "board.html", "ovia.py")) + str(ovia.HOME.resolve()).encode()).hexdigest()[:12]
+def build(): return hashlib.sha1(b"".join((Path(__file__).resolve().parent / n).read_bytes() for n in ("board.py", "board.html", "ovia.py", "desk.py", "ads.py", "ads.html")) + str(ovia.HOME.resolve()).encode()).hexdigest()[:12]
 BUILD = build()
 
 def batches():
@@ -29,14 +30,7 @@ def batches():
 def url(p): return "/file/" + urllib.parse.quote(p.relative_to(ovia.HOME).as_posix()) + f"?v={int(p.stat().st_mtime)}"
 
 # ---------- name, Asana batches, marks ----------
-lock = threading.Lock()
-def read(n, d):
-    try: return json.loads((ovia.HOME / n).read_text(encoding="utf-8"))
-    except (OSError, ValueError): return d
-def write(n, v):
-    ovia.HOME.mkdir(parents=True, exist_ok=True); t = ovia.HOME / f"{n}.{os.getpid()}.tmp"; t.write_text(json.dumps(v, indent=1), encoding="utf-8"); os.replace(t, ovia.HOME / n)
-def set_me(**k):
-    with lock: write("board.json", {**read("board.json", {}), **k})
+lock = desk.lock
 def same(a, b): return str(a).strip().lower() == str(b).strip().lower()
 def asana():
     """The saved batches, only if they belong to the name on the page."""
@@ -112,8 +106,43 @@ def home():
     me, a, c = read("board.json", {}), asana(), ovia.db()
     try: day, month, total = (c.execute("SELECT COALESCE(SUM(est),0) FROM jobs WHERE at LIKE ?", (p + "%",)).fetchone()[0] for p in (time.strftime("%Y-%m-%d"), time.strftime("%Y-%m"), "")); clips = c.execute("SELECT COUNT(*) FROM jobs WHERE kind='take' AND state='done' AND at LIKE ?", (time.strftime("%Y-%m") + "%",)).fetchone()[0]
     finally: c.close()
-    return {"name": me.get("name", ""), "pulled": a.get("pulled", ""), "listening": time.time() - waiting[0] < 5, "reading": time.time() - me.get("asked", 0) < 600 and not a, "rows": board(), "credits": {"day": day, "month": month, "total": total, "clips": clips, "rate": DOLLAR}}
-waiting = [0.0]
+    return {"name": me.get("name", ""), "pulled": a.get("pulled", ""), "listening": time.time() - waiting[0] < 5, "reading": time.time() - me.get("asked", 0) < 600 and not a, "rows": board(), "claude": desk.listening(), "presses": desk.last(), "chats": desk.chats(), "scripts": desk.scripts(), "swipe": swipe(), "credits": {"day": day, "month": month, "total": total, "clips": clips, "rate": DOLLAR}}
+waiting, swiping = [0.0], {"at": 0, "v": None}
+def swipe():
+    """The phone app: is it open, and how many ads are in it. Looked up at most every 5 seconds."""
+    if time.time() - swiping["at"] > 5: n = ads.load("ads.json", {"ads": []})["ads"]; swiping.update(at=time.time(), v={"link": ads.link(), "ads": len(n), "new": sum(1 for a in n if not ads.load("marks.json", {}).get(a["id"]))})
+    return swiping["v"]
+def title_of(r):
+    a = r["ad"]
+    return (a["naming_scheme"] or f"BATCH#{a['batch']}-{a['title']}" if a and a["batch"] else a["title"] if a else r["view"]["name"])[:110]
+def start(d):
+    """The buttons. Returns (press number, whether it is new)."""
+    what, key = d.get("what"), str(d.get("key", ""))
+    if not read("board.json", {}).get("name"): raise ovia.Stop("Type your name first.")
+    if what == "pull": set_me(asked=time.time()); return desk.press("pull", "ASANA")
+    if what == "round": return desk.press("round", "ADS")
+    if what in ("batch", "fix"):
+        r = next((r for r in board() if r["key"] == key), None)
+        if not r: raise ovia.Stop("That batch is not on your page.")
+        if what == "fix":
+            if not (r["view"] and r["view"].get("open")): raise ovia.Stop("There is no open revision on it.")
+            return desk.press("fix", key, title=title_of(r))
+        if d.get("format") not in ovia.FORMATS: raise ovia.Stop("Pick Soap opera, Pixar or UGC.")
+        return desk.press("batch", key, title=title_of(r), format=d["format"], brief=(r["ad"] or {}).get("brief_url", ""))
+    s = desk.script(int(key)) if key.isdigit() else None
+    if not s: raise ovia.Stop("That script is not here.")
+    if what in ("change", "approve", "aside") and s["state"] != "review": raise ovia.Stop("You already answered that one.")
+    if what == "change":
+        note = str(d.get("note", "")).strip()[:2000]
+        if not note: raise ovia.Stop("Write what should change.")
+        return desk.press("change", key, note=note)
+    if what == "aside": desk.set_script(int(key), state="aside"); return 0, True
+    if what == "approve":
+        if not same(s["person"], read("board.json", {}).get("name", "")): raise ovia.Stop(f"This script was written for {s['person']}. Change the name back first.")
+        desk.set_script(int(key), state="approved"); return desk.press("upload", key)
+    if what == "upload" and s["state"] in ("approved", "uploaded") and not s["asana"]: return desk.press("upload", key)
+    if what == "make" and s["state"] == "uploaded": return desk.press("batch", "B" + s["batch"], title=(s["naming"] or f"BATCH#{s['batch']}-{s['title']}")[:110], format=s["format"], brief=s["brief"], script=s["id"])
+    raise ovia.Stop("That button does not fit this script any more.")
 
 def view(name, full=True):
     try: b = ovia.load(name)
@@ -172,6 +201,8 @@ class H(BaseHTTPRequestHandler):
             if path.startswith("/api/batch/"):
                 r = next((r for r in board() if r["key"] == path[11:]), None)
                 return self.send({**r, "view": view(r["folder"]) if r["folder"] else None}) if r else self.send({"error": "That batch is not on your board."}, code=404)
+            if path == "/api/phone.svg":
+                u = ads.link(); b = ads.code(u) if u else b""; return self.send(b, "image/svg+xml") if b else self.send({"error": "no code"}, code=404)
             if path.startswith("/file/"): return self.file(path[6:])
             self.send({"error": "not found"}, code=404)
         except (BrokenPipeError, ConnectionError): self.close_connection = True
@@ -203,9 +234,15 @@ class H(BaseHTTPRequestHandler):
         except ValueError: return self.send({"error": "bad request"}, code=400)
         if self.path == "/api/stop": self.send({"ok": 1}); threading.Thread(target=self.server.shutdown).start(); return
         if self.path == "/api/name":
-            n = re.sub(r"\s+", " ", str(d.get("name", ""))).strip()[:60]
-            if n and not re.fullmatch(r"[^<>\"`$\\]+", n): return self.send({"error": "Use only your name."}, code=400)
-            set_me(name=n, asked=time.time() if n else 0); return self.send({"ok": 1})
+            n = desk.good_name(d.get("name", ""))
+            if not n: return self.send({"error": "Use only your name."}, code=400)
+            set_me(name=n); start({"what": "pull"}); return self.send({"ok": 1})
+        if self.path == "/api/start":
+            try: n, new = start(d); return self.send({"ok": 1, "id": n, "new": new})
+            except ovia.Stop as e: return self.send({"error": str(e)}, code=400)
+        if self.path == "/api/swipe":
+            try: ads.halt() if d.get("on") is False else ads.start(); swiping["at"] = 0; return self.send({"ok": 1})
+            except (ovia.Stop, OSError) as e: return self.send({"error": str(e)}, code=400)
         if self.path == "/api/mark":
             if d.get("mark") not in ("", "Done", "Launched") or d.get("key") not in [r["key"] for r in board()]: return self.send({"error": "no such ad"}, code=404)
             with lock:
@@ -236,12 +273,6 @@ def serve(port):
         s.shutdown()
     threading.Thread(target=idle, daemon=True).start(); s.serve_forever(); return 0
 
-def ask(port, path="/api/ping", data=None):
-    r = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=data, headers={"X-Ovia": "1"})
-    try:
-        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r, timeout=2) as f: return json.loads(f.read())
-    except Exception: return None
-
 def running():
     """(port, build) of every page of this plugin that is up."""
     return [(p, r["ovia-board"]) for p in PORTS for r in [ask(p)] if isinstance(r, dict) and "ovia-board" in r]
@@ -251,7 +282,7 @@ def main(a):
     except Exception: pass
     if a[:1] == ["--serve"]: return serve(int(a[1]))
     if a[:1] == ["name"]:
-        n = " ".join(a[1:]).strip()
+        n = desk.good_name(" ".join(a[1:]))
         if not n: print("STOP: give a name."); return 1
         set_me(name=n, asked=time.time()); print("name:", n); return 0
     if a[:1] == ["asana"]:

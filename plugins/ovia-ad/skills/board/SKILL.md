@@ -4,7 +4,9 @@ description: Open the Ovia production system in the browser - a page with the pe
 argument-hint: "[your name, pull, or stop]"
 ---
 
-# The board
+# The page
+
+To work from the page with its buttons, use `/ovia-ad:run`: it opens the page and listens. This skill only opens it, or reads Asana.
 
 Request: $ARGUMENTS
 
@@ -19,7 +21,7 @@ Run everything with whichever Python works on this computer (`python3` on Mac, `
 
 Read only. Never change, comment on or complete anything in Asana. Use the Asana connector in this chat. If there is none, tell them to connect Asana in the Claude app under Settings, Connectors, then open a new chat and type `/ovia-ad:board` again. The page works without it, only without their batches.
 
-1. Find the person by the name on the page (`search_objects`, type user). More than one match, or none: show them what you found and ask which one. Never guess.
+1. Find the person by the name on the page (`search_objects`, type user; `desk.py who` has the Asana id when it was checked before). More than one match, or none: show them what you found and ask which one. Never guess.
 2. Find the project `OVIA | CREATIVE ROADMAP` (`search_objects`, type project). Not the roadmap of another brand.
 3. `search_tasks` with `assignee_any` = that person, `projects_any` = that project, `limit` 100, `sort_by` created_at, open and completed alike (leave `completed` out), and
    `opt_fields` = `name,completed,created_at,permalink_url,memberships.section.name,custom_fields.name,custom_fields.display_value`
@@ -31,5 +33,5 @@ Read only. Never change, comment on or complete anything in Asana. Use the Asana
 
 - Close it: `board stop`.
 - The page shows only this person's Asana batches and the ads on this computer, not the rest of the team's ads.
-- A batch is started from its page: they paste the line it shows into a new chat.
+- Buttons on the page wait in a line until `/ovia-ad:run` listens. Without it, a batch can be started by pasting the line it shows into a new chat.
 - Revisions written there wait for you: `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/ovia.py" notes BATCH` lists them. "Fix the notes on BATCH" means step 7 of `${CLAUDE_PLUGIN_ROOT}/shared/steps.md`.

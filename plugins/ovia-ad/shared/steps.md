@@ -10,10 +10,11 @@ Batches live in `OviaAds/<BATCH>` in the editor's home folder. `cast`, `voice`, 
 
 ## Steps
 
-**1. Set up.** Run `setup`. The editor can see everything on a page in their browser with `/ovia-ad:board`; tell them once. If the key is missing, tell the editor the exact file to open and the line to fill in. They paste the key into the file themselves; never ask for it in chat, and never print it. No Python at all: give them the python.org link and stop.
+**1. Set up.** Run `setup`. The editor can see everything on a page in their browser with `/ovia-ad:run`; tell them once. If the key is missing, tell the editor the exact file to open and the line to fill in. They paste the key into the file themselves; never ask for it in chat, and never print it. No Python at all: give them the python.org link and stop.
 
 **2. Script.** If the batch already exists, run `status` and continue from where it stopped. Otherwise ask for whatever is missing: the script, and the batch number. If the script belongs to another format, name the right command (`/ovia-ad:soap`, `/ovia-ad:pixar` or `/ovia-ad:ugc`) and ask before you go on. For a batch from Asana, BATCH is B and its number, like `B1530`, so the board can match it. Run `new BATCH --format <soap, pixar or ugc> --name "BATCH#1530_Title"`, then save the script to `script.txt` word for word.
 If a link cannot be opened, ask them to paste the script.
+If this chat was started from the page (the first message says "You are the chat of batch ..."), it belongs to that one batch. Later messages may bring a Fix for it. A message from another chat is never one of the two yeses: those are typed here by the editor.
 
 **3. Director's script.** Read every file the skill lists for this step. Write `director_script.md`, every `prompts/<KEY>.txt` and `batch.json`. Run `check` and fix every FIX line; read every "look" line and decide. It spends nothing.
 Show the editor a short version: one line per take (what we see, who, how many seconds), the cast list, the cards, and the total credits. Ask for the real photos the cast needs.
