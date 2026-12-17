@@ -8,7 +8,7 @@ A Claude plugin for the Ovia team. From an ad you swipe on your phone to a finis
 - **Your name on it.** A script you approve is made in the Growth Guide and Asana with you as creative strategist and editor.
 - **A Claude chat for every batch**, named with the batch's naming scheme.
 - **The learnings.** Anre's rules come with every update, and your own corrections are remembered on your computer. Every script and every clip follows both.
-- **Soap opera, Pixar, UGC skit and talking-head ads** made from the script: one body file and each hook as its own file.
+- **Soap opera, Pixar, UGC skit, talking-head and hybrid ads** (a voice over phone clips and animation) made from the script: one body file and each hook as its own file.
 
 ## Set it up (once, about 15 minutes)
 
@@ -58,7 +58,7 @@ The page says when there is a new version. Type `/plugin update ovia-ad@anre-pro
 | `/ovia-ad:ads` | the swipe app, or `find new ads` |
 | `/ovia-ad:script` | a script from a real ad |
 | `/ovia-ad:results` | how your launched ads do this month |
-| `/ovia-ad:soap`, `:pixar`, `:ugc`, `:talking` | one ad, straight from a script you paste |
+| `/ovia-ad:soap`, `:pixar`, `:ugc`, `:talking`, `:hybrid` | one ad, straight from a script you paste |
 | `/ovia-ad:board` | only opens the page |
 
 In a terminal: `/plugin marketplace add anregundsahur-rgb/anre-production-system`, then `/plugin install ovia-ad@anre-production-system`. Chats cannot be opened for you there: paste the line the batch shows into a new one.

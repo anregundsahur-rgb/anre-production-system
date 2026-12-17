@@ -9,7 +9,7 @@
   desk.py done ID "what happened"  |  desk.py fail ID "why"
   desk.py step ID uploading|checking "text"   where a launch is, for the page
   desk.py spare add CHAT_ID | take KEY "TITLE" | drop CHAT_ID | list
-  desk.py script add FILE --title T --format soap|pixar|ugc|talking --ref AD_ID_OR_LINK_OR_FILE [--why W]
+  desk.py script add FILE --title T --format soap|pixar|ugc|talking|hybrid --ref AD_ID_OR_LINK_OR_FILE [--why W]
   desk.py script text ID FILE      a new version of that script
   desk.py script set ID [--batch N] [--naming S] [--asana URL] [--brief URL]
   desk.py script list | show ID
@@ -269,7 +269,7 @@ def main(a):
         elif o.cmd == "script":
             x = o.rest
             if o.what == "add":
-                if len(x) != 1 or not o.title or o.format not in ovia.FORMATS: raise ovia.Stop("Use: script add FILE --title T --format soap|pixar|ugc|talking --ref AD")
+                if len(x) != 1 or not o.title or o.format not in ovia.FORMATS: raise ovia.Stop("Use: script add FILE --title T --format soap|pixar|ugc|talking|hybrid --ref AD")
                 t, who = Path(x[0]).expanduser().read_text(encoding="utf-8").strip(), me().get("name", "")
                 if not who: raise ovia.Stop('No name yet. Run: who --name "THEIR NAME"')
                 if not t: raise ovia.Stop("That file is empty.")

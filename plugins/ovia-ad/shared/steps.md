@@ -16,7 +16,7 @@ Run `desk learn list` (`desk` = `scripts/desk.py` next to the engine). It prints
 
 **1. Set up.** Run `setup`. The editor can see everything on a page in their browser with `/ovia-ad:run`; tell them once. If the key is missing, tell the editor the exact file to open and the line to fill in. They paste the key into the file themselves; never ask for it in chat, and never print it. No Python at all: give them the python.org link and stop.
 
-**2. Script.** If the batch already exists, run `status` and continue from where it stopped. Otherwise ask for whatever is missing: the script, and the batch number. If the script belongs to another format, name the right command (`/ovia-ad:soap`, `/ovia-ad:pixar`, `/ovia-ad:ugc` or `/ovia-ad:talking`) and ask before you go on. For a batch from Asana, BATCH is B and its number, like `B1530`, so the board can match it. Run `new BATCH --format <soap, pixar, ugc or talking> --name "BATCH#1530_Title"`, then save the script to `script.txt` word for word.
+**2. Script.** If the batch already exists, run `status` and continue from where it stopped. Otherwise ask for whatever is missing: the script, and the batch number. If the script belongs to another format, name the right command (`/ovia-ad:soap`, `/ovia-ad:pixar`, `/ovia-ad:ugc`, `/ovia-ad:talking` or `/ovia-ad:hybrid`) and ask before you go on. For a batch from Asana, BATCH is B and its number, like `B1530`, so the board can match it. Run `new BATCH --format <soap, pixar, ugc, talking or hybrid> --name "BATCH#1530_Title"`, then save the script to `script.txt` word for word.
 Already read from the brief (the first message names the file): use that file, word for word. Pictures of people or places the editor added on the page are the reference for that person or place: use them, ask for no other.
 If a link cannot be opened, ask them to paste the script.
 If this chat was started from the page (the first message says "You are the chat of batch ..."), it belongs to that one batch. Later messages may bring a Fix for it. A message from another chat is never one of the two yeses: those are typed here by the editor.
@@ -25,7 +25,7 @@ If this chat was started from the page (the first message says "You are the chat
 Show the editor a short version: one line per take (what we see, who, how many seconds), the cast list, the cards, and the total credits. Ask for the real photos the cast needs.
 **STOP. Ask: "Is this director's script good to go?"**
 
-**4. Cast.** After their yes: `approve BATCH script`, then `cast BATCH` (a narrated Pixar ad: `voice BATCH` first, see its director file). Look at every image yourself, then show them all to the editor with the name above each one.
+**4. Cast.** After their yes: `approve BATCH script`, then `cast BATCH` (a hybrid or a narrated Pixar ad: `voice BATCH` first, see its director file). Look at every image yourself, then show them all to the editor with the name above each one.
 **STOP. Ask: "Is the cast good to go? After this I render, about N credits."**
 
 **5. Render.** After their yes: `approve BATCH cast`, then `render BATCH`. Every take is made at the same time, one time.

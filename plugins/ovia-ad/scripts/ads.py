@@ -24,7 +24,7 @@ S = Path(__file__).resolve().parent
 A = ovia.HOME / "SwipeApp"; V = A / "videos"
 PORTS = range(8810, 8816)
 SEARCHES, MAX, CAP, SLOW = 12, 20, 20_000_000_000, 45      # searches and new ads a round, bytes of video in all, seconds for one file
-MAKE = {"Talking Head": "talking", "UGC": "ugc", "Soap opera": "soap", "Pixar": "pixar"}
+MAKE = {"Talking Head": "talking", "Hybrid UGC": "hybrid", "UGC": "ugc", "Soap opera": "soap", "Pixar": "pixar"}
 START = ["menopause weight gain story", "my husband menopause", "cortisol belly drink", "at my high school reunion", "my doctor laughed", "mother in law story", "he cheated on me", "my ex husband saw me",
          "caught my husband", "he left me for a younger woman", "she said I let myself go", "bloating drink women", "perimenopause bloating", "stubborn belly fat after 40", "nothing fit me anymore", "lost weight husband",
          "animated story about losing weight", "animated stomach explains bloating", "talking belly fat", "3D animation body explains weight loss", "I tried everything to lose weight", "I was the fat friend",

@@ -85,7 +85,8 @@ Team rules, learned from Anre's corrections on finished ads. "!" = lock: never b
 ! Every clip is made once. A redo happens only when the person asks for that clip.
 ! Raw delivery: whole takes in script order. No trims, no b-roll laid over, no captions, no music. The editor cuts.
 ! One body file, and each hook as its own file with its own name above it.
-! Soap opera, Pixar, UGC skit and talking head keep their own rules. Never mix them.
+! Soap opera, Pixar, UGC skit, talking head and hybrid UGC keep their own rules. Never mix them.
+! Hybrid UGC is a mix of real-looking phone clips and premium animation. It never looks like a soap: no cinema light, no acted drama, a different ordinary woman in every phone clip.
 ! A batch stops at $100. Only Anre raises that.
 - Say what it cost in every report.
 - When something fails three times, change the scene so the mistake cannot happen. Do not keep rewording it.

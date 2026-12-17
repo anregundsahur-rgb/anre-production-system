@@ -2,7 +2,7 @@
 """ovia.py - the engine behind /ovia-ad:soap, /ovia-ad:pixar and /ovia-ad:ugc. Runs on Mac and Windows, Python 3.9+, standard library only (the join also uses Pillow + ffmpeg).
 
   setup                       make the work folder, the key file and the private Python for the join
-  new BATCH [--format soap|pixar|ugc|talking] [--name NAME]   make the batch folder
+  new BATCH [--format soap|pixar|ugc|talking|hybrid] [--name NAME]   make the batch folder
   check BATCH                 check prompts against the script; spends nothing
   approve BATCH script|cast   record the editor's yes (only after they said it)
   cast BATCH                  make the missing character sheets and places
@@ -24,7 +24,7 @@ from pathlib import Path
 HOME = Path(os.environ.get("OVIA_ADS_HOME") or Path.home() / "OviaAds")
 VIDEO, IMAGE, SPEECH = "happywan/video-prime", "nano-banana-2-1", "elevenlabs/text-to-speech-multilingual-v2"
 VOICES = {"Brian": "nPczCjzI2devNBz1zQrb", "Matilda": "XrExE9yKIg1WjnnlVkGX", "Jessica": "cgSgspJ2msm6clMCkdW9", "Sarah": "EXAVITQu4vr4xnSDxMaL", "Laura": "FGY2WhTYpPnrIDTdsKH5"}
-FORMATS, PIXAR_STYLES = ("soap", "pixar", "ugc", "talking"), ("acted", "narrated", "song")
+FORMATS, PIXAR_STYLES = ("soap", "pixar", "ugc", "talking", "hybrid"), ("acted", "narrated", "song")
 RATE = 47                 # Kie credits per second of 720P video, measured 2026-12-15
 STILL = 20                # Kie credits per image, rough
 SPEECH_CHARS = 4500       # longest text for one narration file; counted as STILL credits per 1,000 letters, rough
@@ -225,7 +225,7 @@ def checks(batch):
     flat, said, shown = " " + " ".join(words(script)) + " ", [], []
     fmt, style = b["format"], b.get("style", "")
     if fmt == "pixar" and style not in PIXAR_STYLES: bad.append("a Pixar batch needs \"style\" in batch.json: acted, narrated or song.")
-    silent = fmt == "pixar" and style == "song"
+    silent = fmt == "pixar" and style == "song"; voiced = fmt == "hybrid" or (fmt == "pixar" and style == "narrated")      # voiced = a narrator recorded on their own
     for t in b["takes"]:
         k, sec = t["key"], t.get("seconds", 0)
         if not isinstance(sec, int) or not 2 <= sec <= MAX_SEC: bad.append(f"{k}: seconds must be a whole number from 2 to {MAX_SEC}."); continue
@@ -242,7 +242,7 @@ def checks(batch):
         if top > len(refs): bad.append(f"{k}: the prompt names Image{top} but only {len(refs)} references are listed.")
         lines = spoken(p); said += lines
         if silent and lines: bad.append(f"{k}: a song clip is silent, but this prompt has a spoken line.")
-        if style == "narrated" and re.search(r"\([^()]*voice-?over[^()]*\)\s*:", p, re.I): bad.append(f"{k}: the narrator is recorded on their own. Take the voice-over line out of this clip.")
+        if voiced and re.search(r"\([^()]*voice-?over[^()]*\)\s*:", p, re.I): bad.append(f"{k}: the narrator is recorded on their own. Take the voice-over line out of this clip.")
         n = sum(len(words(x)) for x in lines)
         top_w, warn_w = (TALK_MAX, TALK_WARN) if fmt == "talking" else (WPS_MAX, WPS_WARN)
         if fmt == "talking" and n and n / sec < 2.8: warn.append(f"{k}: {n} spoken words in {sec} s leaves pauses. Make the take about {-(-n * 10 // 33)} s.")
@@ -269,10 +269,10 @@ def checks(batch):
         if v.get("for", "body") not in ("body", *b["hooks"]): bad.append(f"{k}: \"for\" must be body or a hook name.")
         for s in sentences(p):
             if " " + " ".join(words(s)) + " " not in flat: warn.append(f"{k}: not word for word in the script: \"{s[:80]}\"")
-    if fmt == "pixar" and style == "narrated" and not b["narration"]: bad.append("a narrated ad needs \"narration\" in batch.json.")
-    if b["narration"] and not (fmt == "pixar" and style == "narrated"): bad.append("narration is only for a narrated Pixar ad.")
+    if voiced and not b["narration"]: bad.append("a narrated ad needs \"narration\" in batch.json.")
+    if b["narration"] and not voiced: bad.append("narration is only for a hybrid or a narrated Pixar ad.")
     allsaid = " " + " ".join(words(" ".join(said))) + " "
-    if fmt in ("ugc", "talking") or style in ("narrated", "song"):
+    if fmt in ("ugc", "talking") or voiced or silent:
         hay = allsaid if fmt in ("ugc", "talking") else " " + " ".join(words(" ".join(shown))) + " "
         for s in sentences(script):
             if " " + " ".join(words(s)) + " " not in hay: warn.append(f"script line not in any take: \"{s[:80]}\"")
@@ -374,7 +374,7 @@ def c_new(a):
     if (d / "batch.json").exists(): raise Stop(f"{a.batch} already exists in {d}. Nothing was changed.")
     for n in ("prompts", "cast", "refs", "takes", "narration", "deliver"): (d / n).mkdir(parents=True, exist_ok=True)
     for n in ("script.txt", "director_script.md"): (d / n).touch()
-    (d / "batch.json").write_text(json.dumps({"name": a.name or a.batch, "format": a.format, **({"style": "", "narration": []} if a.format == "pixar" else {}), "cast": [], "takes": [], "body": [], "hooks": {}}, indent=2), encoding="utf-8")
+    (d / "batch.json").write_text(json.dumps({"name": a.name or a.batch, "format": a.format, **({"style": "", "narration": []} if a.format == "pixar" else {"narration": []} if a.format == "hybrid" else {}), "cast": [], "takes": [], "body": [], "hooks": {}}, indent=2), encoding="utf-8")
     print("made", d)
 
 def c_check(a):
