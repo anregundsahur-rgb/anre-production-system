@@ -28,7 +28,7 @@ Team rules, learned from Anre's corrections on finished ads. "!" = lock: never b
 - Women in weight-loss b-roll are visibly overweight, not average.
 # Clothes
 ! An outfit comes from a real photo of a real person, never from words.
-- Different days mean different clothes. Every result stage has its own outfit that looks current.
+! A new day in the story means new clothes, for every character, even when the brief names one outfit. Write a list of scene, day and outfit before the character sheets. The same day keeps the same clothes; only a work uniform may come back. Every result stage has its own outfit that looks current.
 - The slim stages wear clothes that show the change: a fitted top, bare shoulders, a visible waist.
 - No cardigans and no long-sleeved sweaters in stories. A talking head follows its reference ad instead.
 - A reference video is for movement. Its clothes are not copied.
@@ -45,6 +45,8 @@ Team rules, learned from Anre's corrections on finished ads. "!" = lock: never b
 - A skit filmed by a family member: people talk to each other, never to the lens.
 - Never write "slow" in a prompt: the clip looks laggy. Give actions a real pace.
 # Acting
+! Two people talking behave like real people: the listener turns to the speaker and looks at them, the speaker looks back, and nobody reads or stares away while being spoken to unless the scene gives a reason. Write where each person looks.
+- An old photo of a character shows their own clothes and hair, never another character's. Make the photo as a picture first.
 - In a confrontation the wronged woman is angry, not weepy and not pleading.
 - After the reveal the villain freezes, stares and walks to her, unable to believe it. The others stare too. Only then her line.
 - "You were bigger than me" is followed by a short flashback of her at the old size.
