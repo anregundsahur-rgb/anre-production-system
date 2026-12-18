@@ -32,7 +32,7 @@ Type `/ovia-ad:run` in a chat and leave that chat open. It listens to your page:
 1. **Research:** paste the link of an ad, upload its video, type your idea, or press Find ideas. Or open the swipe app on your phone and tap Add to system on a good one.
 2. **Scripts to review:** edit the words yourself, ask for a change, or press Approve and put it in Asana. It gets a batch number, a brief, a Growth Guide row and an Asana task, with you as creative strategist and editor. The task can take up to an hour.
 3. **Batches I wrote:** follow every batch with you as strategist, also the ones somebody else edits.
-4. **Results:** what your launched ads spend and earn this month, with one lesson for each.
+4. **Results:** what your launched ads spend and earn this month, with one lesson for each. Seven days after a launch each batch also gets a **day-7 verdict** (Winner, Promising, Loser or Too early), and its lesson is saved with your learnings so the next script uses it. The page asks for this once a day by itself.
 
 **If you make the ads (editor)**
 1. **Ovia scripts:** open a batch and press Read the script. The strategist's words are never changed.
@@ -59,7 +59,7 @@ The page says when there is a new version. Type `/plugin update ovia-ad@ovia-pro
 | `open 3 spare chats` | in that chat: gets chats ready, so Start needs no click |
 | `/ovia-ad:ads` | the swipe app, or `find new ads` |
 | `/ovia-ad:script` | a script from a real ad |
-| `/ovia-ad:results` | how your launched ads do this month |
+| `/ovia-ad:results` | how your launched ads do this month, and the day-7 verdict of each batch |
 | `/ovia-ad:soap`, `:pixar`, `:ugc`, `:talking`, `:hybrid` | one ad, straight from a script you paste |
 | `/ovia-ad:board` | only opens the page |
 

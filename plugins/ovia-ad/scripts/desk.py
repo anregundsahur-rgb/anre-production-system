@@ -17,6 +17,9 @@
   desk.py asana KEY "STATUS"       copy a batch's Asana status to the page, after Asana was changed and read back
   desk.py frameio KEY LINK         the web link of that batch's own folder on Frame.io, for the page
   desk.py ideas FILE | results FILE   put found ideas, or results of launched ads, on the page (JSON)
+  desk.py verdicts due | show    batches launched 7 or more days ago that have no verdict yet | the verdicts so far, with their lessons
+  desk.py verdicts save --batch N --spend S --purchases P --roas R [--cpa C] [--hook-rate H] [--ctr T] [--avg A] --why "..." --lesson "..."
+                                 the day-7 verdict of one launched batch; the lesson is saved with this person's own learnings
   desk.py people "A" "B" ...     names to choose from on the page, the first time
   desk.py learn add "the rule" [--batch B] | list | drop ID   what this person corrected; read it before writing or making anything
 """
@@ -96,6 +99,49 @@ def team_rules():
     return out
 def learnings():
     with db() as c: return [dict(r) for r in c.execute("SELECT * FROM learnings ORDER BY id DESC")]
+V_FIRST, V_AGAIN, V_RUN, V_EARLY, V_LOSE, V_WIN = 7, 14, 12, 50, 150, 300      # days after launch for the first and second read, batches a run, dollars of spend
+V_WORD = {"WINNER": "Winner", "PROMISING": "Promising", "LOSER": "Loser", "TOO EARLY": "Too early"}
+def verdicts(): v = read("verdicts.json", []); return v if isinstance(v, list) else []
+def launched():
+    """This person's launched batches, from their own Asana copy, with the days since the launch."""
+    out, today = [], time.strftime("%Y-%m-%d")
+    for a in read("asana.json", {}).get("ads", []):
+        if a.get("asana_status") != "Launched" or not a.get("batch"): continue
+        day = str(a.get("day_launched") or "")[:10]
+        try: days = int((time.mktime(time.strptime(today, "%Y-%m-%d")) - time.mktime(time.strptime(day, "%Y-%m-%d"))) // 86400)
+        except ValueError: days = None
+        out.append({"batch": str(a["batch"]), "title": a.get("title", ""), "format": a.get("format", ""), "name": a.get("naming_scheme", ""), "launched": day, "days": days})
+    return sorted(out, key=lambda r: r["launched"], reverse=True)
+def verdicts_due():
+    have, out = {v["batch"]: v for v in verdicts()}, []
+    for r in launched():
+        v = have.get(r["batch"])
+        if r["days"] is None: continue
+        if not v and r["days"] >= V_FIRST: out.append({**r, "why": f"day {r['days']}, no verdict yet"})
+        elif v and v["verdict"] == "TOO EARLY" and not v.get("second") and r["days"] >= V_AGAIN: out.append({**r, "why": f"day {r['days']}, second and last read"})
+    return out
+def verdict_average():
+    """The average ROAS of this person's ads in their last results check, weighted by spend. None when there is no check yet."""
+    rows = [r for r in read("results.json", {}).get("rows", []) if isinstance(r.get("spend"), (int, float)) and isinstance(r.get("roas"), (int, float)) and r["spend"] > 0]
+    s = sum(r["spend"] for r in rows); return round(sum(r["spend"] * r["roas"] for r in rows) / s, 2) if s else None
+def verdict_of(spend, purchases, roas, avg):
+    if spend < V_EARLY: return "TOO EARLY"
+    if spend >= V_LOSE and (purchases == 0 or (avg and roas < 0.7 * avg)): return "LOSER"
+    if spend >= V_WIN and avg and roas > avg: return "WINNER"
+    return "PROMISING"
+def verdict_save(o):
+    b = re.sub(r"\D", "", o.batch or ""); r = next((x for x in launched() if x["batch"] == b), None)
+    if not r or o.spend is None or o.purchases is None or o.roas is None: raise ovia.Stop("Use: verdicts save --batch N --spend S --purchases P --roas R --why \"...\" --lesson \"...\", for one of your launched batches.")
+    avg = o.avg or verdict_average(); v = verdict_of(o.spend, o.purchases, o.roas, avg); lesson = (o.lesson or "").strip()[:300]
+    if v != "TOO EARLY" and not lesson: raise ovia.Stop("Give --lesson: one line on what this result says about the script, the hook or the format.")
+    old = next((x for x in verdicts() if x["batch"] == b), None)
+    row = {"batch": b, "title": r["title"], "format": r["format"], "launched": r["launched"], "read_at": time.strftime("%Y-%m-%d"), "day": r["days"], "spend": round(o.spend, 2), "purchases": o.purchases, "roas": o.roas,
+           "cpa": o.cpa if o.cpa is not None else (round(o.spend / o.purchases, 2) if o.purchases else None), "hook_rate": o.hook_rate, "ctr": o.ctr, "average_roas": avg, "verdict": v, "why": (o.why or "").strip()[:300], "lesson": "" if v == "TOO EARLY" else lesson}
+    if old and old["verdict"] == "TOO EARLY": row["second"] = True
+    write("verdicts.json", [row] + [x for x in verdicts() if x["batch"] != b])
+    if row["lesson"]:
+        with db() as c: c.execute("INSERT INTO learnings(text,batch,at) VALUES(?,?,?)", (f"{lesson.rstrip('.')} ({V_WORD[v].lower()}: ${o.spend:,.0f} spent, ROAS {o.roas})"[:1000], "B" + b, ovia.now()))
+    return f"{b}: {V_WORD[v]} (spend ${o.spend:,.0f}, {o.purchases} purchases, ROAS {o.roas}, your average {avg if avg else 'unknown'})"
 def files(key, kind):
     d = ovia.HOME / "uploads" / key / kind; return sorted((p for p in d.glob("*") if p.is_file() and not p.name.startswith(".") and p.suffix != ".part"), key=lambda p: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", p.name)]) if d.is_dir() else []
 FOLDER = re.compile(r"https://next\.frame\.io/project/[0-9a-f-]{36}/[0-9a-f-]{36}")
@@ -156,6 +202,7 @@ def brief(r):
         out += [f"Write an Ovia {d['format']} script, as the script skill says. Start from {src}", f"Their idea or note: {d.get('note') or '-'}", *end]
     elif r["action"] == "ideas": out += ["Find up to 5 ideas worth making, as the script skill says under Find ideas. Nothing is written yet.", f"Angle they typed: {d.get('note') or 'none: start from what is winning'}", *end]
     elif r["action"] == "results": out += ["Read how their launched ads are doing, as the results skill says. Only read.", *end]
+    elif r["action"] == "verdicts": out += ["Give each batch that is due its day-7 verdict, as the results skill says under Day-7 verdicts. Only read in Ads Manager.", *end]
     elif r["action"] == "brief": out += [f"Read the script of batch {key} from its brief: {d['url']}", f"Use the Google Docs or Drive connector, read only: no edits, no comments. Write the script part (hooks, body, CTA and the strategist's notes), every word as written, to a file, then: desk brief {key} FILE", *end]
     elif r["action"] == "launch": out += [f"READY TO LAUNCH for batch {key} only, by shared/launch.md. Their press and its question are the go-ahead for this one batch.", f"Folder on this computer: {d['folder']}  ({d['count']} videos)", f"Asana task: {d['asana']}", *end]
     elif r["action"] == "change": out += [f"Change script {key} the way they asked, as the script skill says. Their note: {d['note']}", *end]
@@ -201,6 +248,8 @@ def main(a):
     q = add("frameio"); q.add_argument("key"); q.add_argument("link")
     q = add("asana"); q.add_argument("key"); q.add_argument("status")
     for x in ("ideas", "results"): add(x).add_argument("file")
+    q = add("verdicts"); q.add_argument("what", choices=["due", "show", "save"]); q.add_argument("--batch"); q.add_argument("--purchases", type=int); q.add_argument("--why"); q.add_argument("--lesson")
+    for x in ("spend", "roas", "cpa", "hook-rate", "ctr", "avg"): q.add_argument("--" + x, type=float)
     add("people").add_argument("names", nargs="+")
     q = add("learn"); q.add_argument("what", choices=["add", "list", "drop"]); q.add_argument("text", nargs="?", default=""); q.add_argument("--batch", default="")
     q = add("script"); q.add_argument("what", choices=["add", "text", "set", "list", "show"]); q.add_argument("rest", nargs="*"); [q.add_argument("--" + x, default=None) for x in ("title", "format", "ref", "why", "batch", "naming", "asana", "brief")]
@@ -252,6 +301,13 @@ def main(a):
             if not re.fullmatch(r"[A-Za-z0-9_-]{1,40}", o.key) or not t: raise ovia.Stop("Use: brief KEY FILE, with a file that has the script in it.")
             f = ovia.HOME / "briefs" / f"{o.key}.txt"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text(t, encoding="utf-8"); print("saved, it is on the batch's Script page")
         elif o.cmd in ("ideas", "results"): print(f"{save_found(o.cmd, o.file)} on the page")
+        elif o.cmd == "verdicts":
+            if o.what == "save": print(verdict_save(o))
+            elif o.what == "show": print("\n".join(f"B{v['batch']}  {V_WORD[v['verdict']]}  {v['read_at']}  spend ${v['spend']:,.0f}  ROAS {v['roas']}  |  {v['lesson'] or v['why']}" for v in verdicts()[:12]) or "No verdicts yet.")
+            else:
+                d = verdicts_due(); avg = verdict_average(); print(f"Your average ROAS: {avg}" if avg else "No average yet: check results first, or pass --avg.")
+                print("\n".join(f"{r['batch']} | {r['title']} | {r['format']} | launched {r['launched']} | ad set name starts: {r['name'] or 'BATCH#' + r['batch']} | {r['why']}" for r in d[:V_RUN]) or "Nothing is due today.")
+                if len(d) > V_RUN: print(f"({len(d) - V_RUN} more are due; they come on the next runs)")
         elif o.cmd == "learn":
             if o.what == "add":
                 if not o.text.strip(): raise ovia.Stop("Write the rule.")

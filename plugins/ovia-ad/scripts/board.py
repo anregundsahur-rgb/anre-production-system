@@ -176,11 +176,16 @@ def board():
     for n in mine:
         if n not in used: v = view(n, False); rows.append({"kind": "own", "key": n, "folder": n, "ad": None, "view": v, "mark": marks.get(n), "auto": auto(None, v, marks.get(n))})
     return rows
+def verdict_day():
+    """The day-7 verdicts for the page. Once a day, from 09:00, the check goes in the line by itself when a batch is due."""
+    due, day, me = desk.verdicts_due(), time.strftime("%Y-%m-%d"), read("board.json", {})
+    if due and time.localtime().tm_hour >= 9 and me.get("name") and me.get("verdict_day") != day: desk.set_me(verdict_day=day); desk.press("verdicts", "RESULTS")
+    return {"list": desk.verdicts()[:60], "due": len(due)}
 def home():
     me, a, c = read("board.json", {}), asana(), ovia.db()
     try: day, month, total = (c.execute("SELECT COALESCE(SUM(est),0) FROM jobs WHERE at LIKE ?", (p + "%",)).fetchone()[0] for p in (time.strftime("%Y-%m-%d"), time.strftime("%Y-%m"), "")); clips = c.execute("SELECT COUNT(*) FROM jobs WHERE kind='take' AND state='done' AND at LIKE ?", (time.strftime("%Y-%m") + "%",)).fetchone()[0]
     finally: c.close()
-    return {"launch": LAUNCH, "update": news["v"], "days": days(), "ideas": read("ideas.json", []), "results": read("results.json", {}), "learnings": desk.learnings(), "rules": desk.team_rules(), "people": read("people.json", []), "gid": bool(me.get("gid")), "auto": bool(asana_key()), "auto_error": pulling["error"], "name": me.get("name", ""), "pulled": a.get("pulled", ""), "listening": time.time() - waiting[0] < 5, "reading": time.time() - me.get("asked", 0) < 600 and not a, "rows": board(), "claude": desk.listening(), "presses": desk.last(), "chats": desk.chats(), "scripts": desk.scripts(), "swipe": swipe(), "credits": {"day": day, "month": month, "total": total, "clips": clips, "rate": DOLLAR}}
+    return {"launch": LAUNCH, "update": news["v"], "days": days(), "ideas": read("ideas.json", []), "results": read("results.json", {}), "verdicts": verdict_day(), "learnings": desk.learnings(), "rules": desk.team_rules(), "people": read("people.json", []), "gid": bool(me.get("gid")), "auto": bool(asana_key()), "auto_error": pulling["error"], "name": me.get("name", ""), "pulled": a.get("pulled", ""), "listening": time.time() - waiting[0] < 5, "reading": time.time() - me.get("asked", 0) < 600 and not a, "rows": board(), "claude": desk.listening(), "presses": desk.last(), "chats": desk.chats(), "scripts": desk.scripts(), "swipe": swipe(), "credits": {"day": day, "month": month, "total": total, "clips": clips, "rate": DOLLAR}}
 waiting, swiping = [0.0], {"at": 0, "v": None}
 def swipe():
     """The phone app: is it open, and how many ads are in it. Looked up at most every 5 seconds."""
@@ -231,6 +236,7 @@ def start(d):
     if what == "round": return desk.press("round", "ADS")
     if what == "ideas": return desk.press("ideas", "IDEAS", note=str(d.get("note", "")).strip()[:500])
     if what == "results": return desk.press("results", "RESULTS")
+    if what == "verdicts": return desk.press("verdicts", "RESULTS")
     if what == "write":
         u, f, note = str(d.get("url", "")).strip()[:500], str(d.get("file", "")), str(d.get("note", "")).strip()[:2000]
         if d.get("format") not in ovia.FORMATS: raise ovia.Stop("Pick a format.")

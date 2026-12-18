@@ -10,7 +10,7 @@ Batches live in `OviaAds/<BATCH>` in the editor's home folder. `cast`, `voice`, 
 
 ## Before you write or fix anything
 
-Run `desk learn list` (`desk` = `scripts/desk.py` next to the engine). It prints the team's rules and this person's own. `!` is a lock. Their own rule wins over a team rule that is not a lock. When they correct something that will matter in the next ad too, save it in their words: `desk learn add "the rule" --batch BATCH`, and tell them in one line that you did.
+Run `desk learn list` (`desk` = `scripts/desk.py` next to the engine). It prints the team's rules and this person's own. `!` is a lock. The list also holds the lessons from the day-7 verdicts of their launched ads (what won, what lost and why): build on a winner, do not repeat a loser. Their own rule wins over a team rule that is not a lock. When they correct something that will matter in the next ad too, save it in their words: `desk learn add "the rule" --batch BATCH`, and tell them in one line that you did.
 
 ## Steps
 
