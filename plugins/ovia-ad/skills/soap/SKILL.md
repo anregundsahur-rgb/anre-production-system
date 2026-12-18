@@ -1,6 +1,6 @@
 ---
 name: soap
-description: Make an Ovia SOAP OPERA ad from a script, start to finish, in Anre's style. Use when someone wants to make, continue or fix a soap opera ad, or pastes a soap script or script link. Writes the director's script, makes the cast, renders each long take once on Kie, and delivers one body file plus each hook as its own file. Pixar ads use pixar, talk-to-camera ads use ugc.
+description: Make an Ovia SOAP OPERA ad from a script, start to finish, in the team's style. Use when someone wants to make, continue or fix a soap opera ad, or pastes a soap script or script link. Writes the director's script, makes the cast, renders each long take once on Kie, and delivers one body file plus each hook as its own file. Pixar ads use pixar, talk-to-camera ads use ugc.
 argument-hint: "[script link, pasted script, or batch name]"
 ---
 

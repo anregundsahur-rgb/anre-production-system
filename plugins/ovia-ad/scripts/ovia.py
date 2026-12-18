@@ -117,7 +117,7 @@ def upload(path):
 
 def create(batch, model, inp):
     try:
-        import kieguard              # only on Anre's Mac: his own credit guard counts these jobs too
+        import kieguard              # only on the owner's Mac: its own credit guard counts these jobs too
         kieguard.batch_of = lambda: batch      # each ad has its own $100 there too; everything still counts in his total
         rid = kieguard.charge(model, inp)
     except ImportError: kieguard = rid = None

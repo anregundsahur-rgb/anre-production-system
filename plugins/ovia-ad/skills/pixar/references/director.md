@@ -42,7 +42,7 @@ Premium 3D animated film. The base is soap opera drama, **pushed more exaggerate
 4. `join` gives the silent body and the narration as separate files. The editor lays the voice on.
 A character may still talk on camera in a narrated ad; then that line is acted, not narrated.
 
-**Song.** Anre makes the music. Never ask for the song. Every clip is silent: 2 or 3 shots for each sung phrase that act the words out literally. Put the sung lines of that clip in its SCENE line inside single quotes, word for word, so the check can see that no line was forgotten.
+**Song.** The music is made separately. Never ask for the song. Every clip is silent: 2 or 3 shots for each sung phrase that act the words out literally. Put the sung lines of that clip in its SCENE line inside single quotes, word for word, so the check can see that no line was forgotten.
 
 ## 6. The clip prompt: these blocks, in this order
 1. "A scene from a premium 3D animated feature film. 15 seconds, 6 shots with hard cuts between them. Vertical 9:16."

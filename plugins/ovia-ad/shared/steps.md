@@ -43,7 +43,7 @@ Then Asana, only for a batch that is a task assigned to this person: if its Stat
 - **The two yeses are theirs.** Run `approve` only right after the editor said yes to exactly that thing. An old yes does not cover a changed script or a changed face.
 - **Ovia is said "oh-VEE-uh", three syllables**, never "Oviva". Every prompt in which someone says it carries that note in its SOUND part, outside the quoted line.
 - **The script's words never change.** Spot a typo or a risky claim: tell them, do not fix it yourself.
-- **Credits.** The engine stops a batch at $100 (22,000 Kie credits): about 7 min 45 s of video in all, hooks and fixes included. A plan that does not fit is refused before anything renders: tell the editor what to shorten. When it says CREDIT CAP, stop and report the number. `--raise-to` is only for when the editor says Anre approved the higher number.
+- **Credits.** The engine stops a batch at $100 (22,000 Kie credits): about 7 min 45 s of video in all, hooks and fixes included. A plan that does not fit is refused before anything renders: tell the editor what to shorten. When it says CREDIT CAP, stop and report the number. `--raise-to` is only for when the editor says the team lead approved the higher number.
 - If a job shows `unsure`, Kie may already have made it. Ask the editor to look in their Kie log before any `fix`.
 - If the connection drops or a job shows `rendering`, run the same command again. It picks up the same job and never pays twice.
 - Never edit the finished clips: no trims, no intercuts, no captions, no music. The editor cuts.

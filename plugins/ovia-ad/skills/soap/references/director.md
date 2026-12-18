@@ -29,7 +29,7 @@ The script says what happens. The director's script says exactly how it is filme
 Read `shared/product-and-files.md`.
 
 ## 5. The take prompt: these blocks, in this order
-Model to follow: `example-long-take.txt`, a take Anre locked as the standard.
+Model to follow: `example-long-take.txt`, a take locked as the team standard.
 
 1. **Sound**: who is heard, the action sounds, the room. "No music of any kind."
 2. **Format**: "Vertical 9:16 live-action TV soap opera scene, 45 seconds, filmed on a cinema camera, N locations: A (0-7s), B (7-15s). N hard cuts inside this one video, exactly at the seconds stated; every cut changes the camera angle and framing; two neighbouring shots never share an angle."

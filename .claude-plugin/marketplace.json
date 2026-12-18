@@ -1,6 +1,6 @@
 {
-  "name": "anre-production-system",
-  "owner": { "name": "Anre" },
+  "name": "ovia-production-system",
+  "owner": { "name": "Ovia team" },
   "description": "Ovia Production System",
   "plugins": [
     { "name": "ovia-ad", "source": "./plugins/ovia-ad", "description": "Your page, your swipe app, scripts you approve, a Claude chat per batch, and soap opera, Pixar, UGC and hybrid ads." }

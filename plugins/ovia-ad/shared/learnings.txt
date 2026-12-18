@@ -1,4 +1,4 @@
-Team rules, learned from Anre's corrections on finished ads. "!" = lock: never break it. "-" = learned. They come with every update.
+Team rules, learned from corrections on finished ads. "!" = lock: never break it. "-" = learned. They come with every update.
 # Script
 ! Every script is a rewrite of one real running or winning ad, never written from nothing. All words, people and product are new.
 ! The strategist's words never change after approval. Only the visual direction is ours.
@@ -87,7 +87,7 @@ Team rules, learned from Anre's corrections on finished ads. "!" = lock: never b
 ! One body file, and each hook as its own file with its own name above it.
 ! Soap opera, Pixar, UGC skit, talking head and hybrid UGC keep their own rules. Never mix them.
 ! Hybrid UGC is a mix of real-looking phone clips and premium animation. It never looks like a soap: no cinema light, no acted drama, a different ordinary woman in every phone clip.
-! A batch stops at $100. Only Anre raises that.
+! A batch stops at $100. Only the team lead raises that.
 - Say what it cost in every report.
 - When something fails three times, change the scene so the mistake cannot happen. Do not keep rewording it.
 - Before a fix, read the new prompt back and check that the change is really in it.

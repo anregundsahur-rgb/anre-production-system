@@ -5,7 +5,7 @@ Two looks, cut against each other, never mixed inside one picture:
 2. **Premium animation, only where the words explain how it works.** A glass-like body on dark navy with glowing organs.
 If a phone clip looks lit, posed or cinematic, it looks like a soap and it is wrong.
 
-## Pace, measured from a finished edit by Anre
+## Pace, measured from a finished team edit
 - 89 pictures in 114 seconds: about 1.1 seconds each, most between 0.8 and 1.9. Animation and before/after stay about 2 seconds.
 - A new picture for each short phrase; 2 or 3 for a key line. About 3 of every 100 pictures were animation; use more only when more lines explain the body.
 - Clips are made 3 seconds long and the editor keeps the best second. One 3-second clip is about 141 credits and its start picture about 20, so plan 60 to 80 clips, hooks included. The editor can use two moments of a good clip.
