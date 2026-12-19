@@ -105,4 +105,4 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - The mechanism part is premium 3D medical animation, each shot designed from a still.
 - Sense-check every b-roll: a secret romance shows real romance; no bumpy-skin close-ups; old jeans gripped the whole shot with her dressed; a progress photo is glowing, never a mug shot; "other women" lines show other women changing.
 - Deliver the edited "Hook N + body" full ads at 1080x1920, plus the sound stems. Raw files alone are not a delivery.
-- When an ad is marked Done, its corrections become rules for the next ad of the same kind.
+- When an ad is marked ready to launch, its corrections become rules for the next ad of the same kind.
