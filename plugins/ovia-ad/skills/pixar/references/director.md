@@ -46,12 +46,14 @@ A character may still talk on camera in a narrated ad; then that line is acted, 
 
 ## 6. The clip prompt: these blocks, in this order
 1. "A scene from a premium 3D animated feature film. 15 seconds, 6 shots with hard cuts between them. Vertical 9:16."
+   Right after it, one **SHOTS** line: each shot's seconds, in order ("SHOTS: 1) 0-2.5 s, 2) 2.5-5 s ...").
 2. **REFERENCES**: `Image1 is ...` to `ImageN is ...`, in the same order as `refs`. Place: "keep its layout, materials and light; it has no people in it". Person: who, body, clothes, "its large portrait is the only face; the blank-faced figures show the body, hair and clothes; the grey studio of the sheet never appears".
 3. **SCENE**: what happens and the feeling.
 4. **CHARACTERS**: how each one behaves here.
 5. **LOOK** and **ANIMATION**: copy both blocks from the example as they are.
-6. **CAMERA** and **LIGHT**.
+6. **CAMERA** and **LIGHT**. LIGHT includes one **COLOUR** line in the 70/20/10 form ("70% warm golden hour, 20% soft violet shadows, 10% accents: the pink cup and her yellow dress"). Then one **WORLD** line: what keeps moving behind the characters the whole clip, also while they talk (birds, leaves, people passing, light shifting).
 7. **The shots**: `0.0s to 2.5s, SHOT 1: ...` then `2.5s: hard cut.` Each: who, where, the action, then `Camera: lens, height, move.`
+   Each shot also says where it starts and ends, the framing with the view angle and the head on the top third line, and its own `Light:` line (source, direction, quality).
 8. **SOUND**: the named sounds. Silent clip: "Nobody speaks, sings or talks aloud; mouths stay closed. No music, no voice-over."
 9. **PHYSICS**: real weight, two hands with five fingers each, every prop stays one object.
 10. **RULES**: "Everyone is fully dressed. No subtitles, no captions, no on-screen text, no numbers, no logos, no watermark." When the product is shown, the only writing is its real print.
@@ -64,3 +66,5 @@ She talks to the viewer, framed like a phone video, not cinema. Write "the pictu
 - The product alone, large, its label sharp.
 - She holds the product at her chest, label to the camera, a whole hand around it.
 In `batch.json` they are takes of their own. They are not in the body: give each its own row in `hooks`, named `Broll_...`, so `join` delivers it as its own file.
+
+**Keep it short.** Each of these is one line. Every character keeps their body and size words in every clip; a name or tag alone makes a heavy character come out thinner. Keep the acting notes and eyelines.

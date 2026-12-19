@@ -33,6 +33,7 @@ Model to follow: `example-long-take.txt`, a take locked as the team standard.
 
 1. **Sound**: who is heard, the action sounds, the room. "No music of any kind."
 2. **Format**: "Vertical 9:16 live-action TV soap opera scene, 45 seconds, filmed on a cinema camera, N locations: A (0-7s), B (7-15s). N hard cuts inside this one video, exactly at the seconds stated; every cut changes the camera angle and framing; two neighbouring shots never share an angle."
+   Right after it, one **SHOTS** line: each shot's seconds, in order ("SHOTS: 1) 0-3.6 s, 2) 3.6-8.4 s, 3) 8.4-11.4 s, 4) 11.4-15 s").
 3. **Reference media**: "N images, zero audio, zero video." Then `Image1 is ...` to `ImageN is ...`, in the same order as `refs`. Places: what to keep, the light, its seconds. People: "the large portrait is the face", body, outfit per location. End with "the blank oval on the standing figure is never drawn".
 4. **Characters**: one line each, who they are in this scene.
 5. **Voices**: accent, age, texture per person. "Each voice stays the same voice for the whole video."
@@ -40,6 +41,10 @@ Model to follow: `example-long-take.txt`, a take locked as the team standard.
 7. "Every face shot says where the eyes look; nobody looks into the lens." (Not in the CTA.)
 8. **FIRST FRAME**: exactly what the first frame shows.
 9. **Beats**: `(0-1s): ...`, then `HARD CUT at 1s - (1-3s): ...`. Shot size, angle, who is in frame, what they do, then `NAME (how they say it): "line"`. The last word ends half a second before the take does.
+   In each beat also write: where the shot starts and where it ends; the framing with the view angle and the head on the top third line ("medium close, eye level, her head on the top third line"); and one **LIGHT** line (source, direction, quality: "low sun behind her, rim on her hair, soft bounce on faces").
 10. **Order**: "Each line is spoken once, by the person named, in this order. No line is repeated, added or left out. Lips move only while their own line is spoken."
 11. **Style**: real live-action American TV soap opera, natural colour, true skin with pores, shallow depth of field. "Two hands with five fingers each. No subtitles, no captions, no on-screen text, no logos, no watermark."
+   Add one **COLOUR** line for the whole take in the 70/20/10 form ("70% warm late-afternoon gold, 20% deep teal shadows, 10% accents: the pink cup and her red scarf") and one **WORLD** line: what keeps moving behind the people the whole time, also while they talk ("people pass behind, steam off the coffee, leaves shift in the light").
 12. **Audio**: only the lines, breaths and named sounds. "Lip sync is exact. No music, score or drone. No narration." (Leave out "no narration" when the take has a voice-over.)
+
+**Keep it short.** Each of these is one line. Every character keeps their body and size words in every take; a name or tag alone lets a heavy lead come out thinner. Keep the eyelines and the acting task. Longer prompts did not give better lines or eyelines in our test.
