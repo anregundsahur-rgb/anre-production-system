@@ -94,3 +94,15 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - Tick a revision off only when what it asks for is visible in the clip.
 - A revision decides the picture at full strength. The spoken words still follow the script.
 - No sound effects and no text on screen unless they were asked for.
+# Pixar song
+- Make the song first and let the person pick it. The lyrics are the approved script word for word, all sung by one voice; nobody speaks on screen.
+- Hooks are generated fresh for their own lines, never cut from the body, and each opens on its own unique frame. A hook ends right after its last sung word.
+- Captions: Proxima Nova, white, thin black outline and a soft shadow, no box, one line of up to 4 words, low in the frame but inside the safe zone. Hook captions look exactly like the body's, and the first is on frame 0.
+- Never more than two lines in any caption or text box. Everything stays inside the Reels safe zone: nothing in the bottom 670 px of 1920, top 270 px clear.
+- The edit is fast but smooth: shots of 1 to 1.5 s cut on the song's beats, no jump-back cuts inside one take, no slivers of the last shot, no slow motion. The song plays at normal speed.
+- Hook into body: hard picture cut, a 0.3 s sound crossfade on the cut with a whoosh, and no dead air at the start of the body.
+- Offer text (percent off, price a day, the guarantee) is designed motion type, each word landing as it is sung, never flat boxes.
+- The mechanism part is premium 3D medical animation, each shot designed from a still.
+- Sense-check every b-roll: a secret romance shows real romance; no bumpy-skin close-ups; old jeans gripped the whole shot with her dressed; a progress photo is glowing, never a mug shot; "other women" lines show other women changing.
+- Deliver the edited "Hook N + body" full ads at 1080x1920, plus the sound stems. Raw files alone are not a delivery.
+- When an ad is marked Done, its corrections become rules for the next ad of the same kind.
