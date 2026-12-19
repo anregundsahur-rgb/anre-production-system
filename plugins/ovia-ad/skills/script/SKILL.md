@@ -28,7 +28,7 @@ Run `desk learn list` first: the team's rules and this person's own. `!` is a lo
 10. **Buying effects.** Name 3 to 5 ways the story makes her want it, and where each lands, kept inside the story: the moment she gets back (the reunion, the dress), not the powder; the price per day in the CTA, never one big number; proof from a woman like her (age, body, life, her own words); the payoff and the last seconds as the strongest part; week cards that show how close she is; a fresh-start date (Monday, the 1st, a birthday); friends and family asking "what are you drinking?". Write them under the draft as `Effects: effect | where it lands`.
 
 ## Write it like this
-Title, then "Based on:" the ad and the one-sentence reason. Then HOOKS (3 to 5, each a different way in, 10 to 20 s), BODY, CTA. Scene lines in [brackets], speaker names in CAPITALS, then their words. Read it aloud in your head: short lines, how people really talk.
+Title, then a **Plain copy**: only the words that are spoken or sung, in order, under Hook 1, Hook 2 ..., Body, CTA, with "NAME: line" only when two or more people speak, and no directions, brackets, camera or timings (people read this first, so it must be easy). Then "Based on:" the ad and the one-sentence reason. Then HOOKS (3 to 5, each a different way in, 10 to 20 s), BODY, CTA. Scene lines in [brackets], speaker names in CAPITALS, then their words. Read it aloud in your head: short lines, how people really talk.
 
 ## Hand it over
 - New: save it to a file, then `desk script add FILE --title "Title" --format soap|pixar|ugc|talking|hybrid --ref AD_ID_OR_LINK --why "the one-sentence reason"`. It shows on their page under Scripts to review.
