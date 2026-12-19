@@ -3,7 +3,14 @@ import importlib.util, io, json, os, shutil, subprocess, sys, tempfile, threadin
 from contextlib import redirect_stdout
 from pathlib import Path
 
-TMP = Path(tempfile.mkdtemp(prefix="ovia test ")); os.environ["OVIA_ADS_HOME"] = str(TMP); os.environ["KIE_API_KEY"] = "fake"
+try: import PIL  # noqa: F401   the join step needs Pillow; this test's fresh home has no setup venv
+except ImportError:            # run again with a Python that has it, else say so plainly
+    for py in [os.path.expanduser("~/OviaAds/.venv/bin/python"), "/usr/bin/python3", "/usr/local/bin/python3"]:
+        if os.path.exists(py) and os.path.realpath(py) != os.path.realpath(sys.executable) and subprocess.run([py, "-c", "import PIL"], capture_output=True).returncode == 0:
+            os.execv(py, [py, os.path.abspath(__file__), *sys.argv[1:]])
+    sys.exit("This test needs Pillow in the Python that runs it: python3 -m pip install pillow (or run it with the setup venv's python).")
+
+TMP =Path(tempfile.mkdtemp(prefix="ovia test ")); os.environ["OVIA_ADS_HOME"] = str(TMP); os.environ["KIE_API_KEY"] = "fake"
 guard = types.ModuleType("kieguard"); guard.charge = lambda m, i: None; sys.modules["kieguard"] = guard   # never touch a real ledger
 spec = importlib.util.spec_from_file_location("ovia", Path(__file__).resolve().parent.parent / "scripts" / "ovia.py")
 ov = importlib.util.module_from_spec(spec); spec.loader.exec_module(ov)
