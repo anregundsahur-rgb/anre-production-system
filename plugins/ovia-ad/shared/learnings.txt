@@ -9,6 +9,8 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - Weight loss is gradual and believable: week by week, one physical proof in close-up, somebody else notices, then the payoff back at the opening scene.
 - A betrayal the lead overhears is shown full screen, not told.
 - A static hook means words only: the editor puts them on the video.
+- Video models refuse lines or staging about hunger, not eating or weighing food. Show ordinary effort instead, or ask for softer lines before rendering.
+- In a soap, a "slept with" beat gets a sensual, implied bedroom scene (close faces, hand at the jaw, dark sheets), never nudity.
 # Hook
 - The stakes are on screen in the first frame. A cheating hook opens on the husband's hot scene; her reaction comes second.
 - A hook stands alone: smooth, logical, delivered as its own file with no body behind it.
@@ -27,12 +29,14 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - A side character who took the product comes back slim and stunning too.
 - Everybody on screen has their own sheet and looks clearly different from the lead.
 - Women in weight-loss b-roll are visibly overweight, not average.
+- A fix that changes a character's look redoes every take that shows them, phone photos and selfies included.
 # Clothes
 ! An outfit comes from a real photo of a real person, never from words.
 ! A new day in the story means new clothes, for every character, even when the brief names one outfit. Write a list of scene, day and outfit before the character sheets. The same day keeps the same clothes; only a work uniform may come back. Every result stage has its own outfit that looks current.
 - The slim stages wear clothes that show the change: a fitted top, bare shoulders, a visible waist.
 - No cardigans and no long-sleeved sweaters in stories. A talking head follows its reference ad instead.
 - A reference video is for movement. Its clothes are not copied.
+- A uniform cap or hat gets its own plain reference image with a blank badge. Described in words alone, the model invents an emblem.
 # Places and look
 - Rooms are real and lived in, from a real photo where possible. Not glossy, not a showroom.
 - Phone b-roll looks like a raw phone from a few years ago: still camera, she does not look at the lens, about 3 seconds a shot.
@@ -45,6 +49,7 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - Put a character in an earlier shot before they matter, and carry a movement across the cut.
 - A skit filmed by a family member: people talk to each other, never to the lens.
 - Never write "slow" in a prompt: the clip looks laggy. Give actions a real pace.
+- Every b-roll frame is framed on its subject against a plain, believable background, never mostly ceiling or cabinets with the person at the edge. Check again after any zoom or crop.
 # Acting
 ! Two people talking behave like real people: the listener turns to the speaker and looks at them, the speaker looks back, and nobody reads or stares away while being spoken to unless the scene gives a reason. Write where each person looks.
 - An old photo of a character shows their own clothes and hair, never another character's. Make the photo as a picture first.
@@ -64,6 +69,7 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - On a phone call the phone is already at the ear and the mouth talks into it.
 - Sip first, then talk. A short line in a long clip is said twice, so give it company.
 - When somebody lists what they do, show each thing for a moment.
+- A voice named by a reference (a video, an ad, a nickname) is matched by pitch and timbre against the voice library, never picked by a similar name. Ask for the reference if it is unclear.
 # Product
 ! The pink drink is always the tall clear cup with a flat lid and a green straw. Never a glass or another cup.
 ! Dry Ovia powder is pink in every pour, stick and spoon shot.
@@ -81,6 +87,7 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - White socks, scrubs, snack packets and mugs grow logos. Write "plain, no print".
 - Mirrors and crowds invent people. Say who is in them.
 - Hair that is up in the picture has to be written as up, or it comes down.
+- A phone showing texts shows a real, readable iMessage screen with a contact name and real words, never blank bubbles or bubbles floating over the shot.
 # Making and delivering
 ! Every clip is made once. A redo happens only when the person asks for that clip.
 ! Raw delivery: whole takes in script order. No trims, no b-roll laid over, no captions, no music. The editor cuts.
@@ -94,6 +101,11 @@ Team rules, learned from corrections on finished ads. "!" = lock: never break it
 - Tick a revision off only when what it asks for is visible in the clip.
 - A revision decides the picture at full strength. The spoken words still follow the script.
 - No sound effects and no text on screen unless they were asked for.
+- Before a paid fix, try the free one: move a voice-over line onto closed-lip frames, crop a doubled prop out, paint out a still logo.
+- No caption on a dip to black, and none running even one frame over a picture cut: move the dip, hold the picture, or end the caption on the cut.
+- When a clip repeats every fourth frame, drop the repeats and keep only the real frames. Never blend them (it ghosts labels).
+- Before joining parts that were encoded separately (a new hook and an old body), re-encode both with the same settings, or seeking breaks in the editor.
+- Trim a line's start before the first word, never into it: soft first sounds get clipped.
 # Pixar song
 - Make the song first and let the person pick it. The lyrics are the approved script word for word, all sung by one voice; nobody speaks on screen.
 - Hooks are generated fresh for their own lines, never cut from the body, and each opens on its own unique frame. A hook ends right after its last sung word.
