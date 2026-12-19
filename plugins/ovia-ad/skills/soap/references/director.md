@@ -6,6 +6,7 @@ The script says what happens. The director's script says exactly how it is filme
 - One take = 2 to 45 seconds, filmed in one go with hard cuts inside. Aim for about 45 s in the body.
 - About 110 spoken words at most in 45 s. The check warns above 2.5 words a second and refuses above 2.9.
 - At most 3 locations in a take. Group neighbouring scenes that share people.
+- Open and close loops: every line answers the question the last one opened and opens a new one; a hook ends on an open question; only the CTA closes everything. Spoken lines are never changed here: a flat line goes back to the script writer as a note.
 - Each hook is its own take, 10 to 20 s. The CTA is its own take.
 - A time jump ("Two months ago", "Week 4") is a black card between takes, never text inside a clip.
 

@@ -5,6 +5,7 @@ Premium 3D animated film. The base is soap opera drama, **pushed more exaggerate
 ## 1. Break every line into shots
 - A new shot about every 2 to 2.5 seconds: about 6 shots in 15 seconds. Every shot shows one clear action that acts the line out literally.
 - One clip = 8 to 15 seconds in one prompt, hard cuts inside, at most 3 or 4 places. Each hook is its own clip or clips, the CTA too.
+- Open and close loops: every shot and line answers the question the last one opened and opens a new one; a hook ends on an open question; only the CTA closes everything. Spoken or sung lines are never changed here: a line that opens nothing goes back to the script writer as a note.
 - The hook puts the stakes, the promise and the pink cup in the first 10 seconds.
 - **A soap opera hook in the Pixar look.** When the story has a hot or betrayal scene, every hook opens on it, full screen from the first frame, never small on a TV or a phone. Then a smash cut or a fast pull-back to the one who is hurt and the room. Up to 2 seconds without words may come before the first line. No such scene in the story: open on its most shocking picture the same way. Never invent an affair.
 - **How hot:** hungry kissing, kisses on the neck, hands on an open-shirt chest, pulled in by the waist. Both are clearly adults, clothes stay on, nothing explicit. When the same scene is in the body, write it at the same heat.
@@ -42,7 +43,7 @@ Premium 3D animated film. The base is soap opera drama, **pushed more exaggerate
 4. `join` gives the silent body and the narration as separate files. The editor lays the voice on.
 A character may still talk on camera in a narrated ad; then that line is acted, not narrated.
 
-**Song.** The music is made separately. Never ask for the song. Every clip is silent: 2 or 3 shots for each sung phrase that act the words out literally. Put the sung lines of that clip in its SCENE line inside single quotes, word for word, so the check can see that no line was forgotten.
+**Song.** The music is made separately. Never ask for the song. When the team writes the lyrics, each sung line answers the last and opens the next (see the script skill's loop check). Every clip is silent: 2 or 3 shots for each sung phrase that act the words out literally. Put the sung lines of that clip in its SCENE line inside single quotes, word for word, so the check can see that no line was forgotten.
 
 ## 6. The clip prompt: the base structure
 Follow `${CLAUDE_PLUGIN_ROOT}/shared/prompt-structure.md`, block by block: REFERENCES, CRITICAL, SCENE, FORMAT, a SHOT block per shot (START, ACTION, OPTICS, CAMERA, LIGHT, END), STYLE, LOCATION, AUDIO, CONSTRAINTS. The two examples still show our look and animation wording; copy those into STYLE S1. Their block order is replaced by this one.

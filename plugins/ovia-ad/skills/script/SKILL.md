@@ -23,6 +23,9 @@ Run `desk learn list` first: the team's rules and this person's own. `!` is a lo
 6. **The story:** the lead starts visibly fat and ends thin and stunning. Week by week it is believable. The villain is attractive and gets a reaction at the reveal.
 7. **Format.** soap: acted scenes, talk to the camera only at the end. talking: one person talking to their phone in one run, 3.3 to 3.5 words a second, the phone never moves, no acted scenes. ugc: a phone-made video with jump cuts or several people, about 2.5 words a second. hybrid: one narrator over fast phone clips and some medical animation, about 2.8 words a second; every short phrase names something you can see, the lines on how it works are marked [ANIMATION], and nobody acts scenes. pixar: 3D cartoon, every scene a clear feeling. The whole ad, hooks included, fits in 7 min 45 s of video; 110 spoken words fill 45 seconds at most.
 
+8. **Open and close loops.** Every line answers the question the line before opened and opens a new one: "wait, what?", the answer, then "wait, what?" again. Example: "My brother went missing for two days." / "We found his car at the airport." / "He bought a one-way ticket to Vegas." / "He flew there to marry a girl." / "Who is this girl?" Each hook ends on a question still open. Only the CTA may close everything. Song lyrics work the same way: each sung line answers the last and opens the next.
+9. **Check the loops before you hand it over.** Under the draft, one row per line: `line | answers: ... | opens: ...`. A line that opens nothing is flat: rewrite it, or hold a reveal back a line.
+
 ## Write it like this
 Title, then "Based on:" the ad and the one-sentence reason. Then HOOKS (3 to 5, each a different way in, 10 to 20 s), BODY, CTA. Scene lines in [brackets], speaker names in CAPITALS, then their words. Read it aloud in your head: short lines, how people really talk.
 
