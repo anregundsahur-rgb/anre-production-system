@@ -11,6 +11,7 @@ The script says what happens. The director's script says exactly how it is filme
 
 ## 2. What you add to the script
 - **Camera by mood.** A push-in on a hurt, a crash-in on a shock, a wide when the room turns on her, a close-up of the villain reacting. Two neighbouring shots never share an angle, also from one take to the next.
+- **The camera follows the energy.** Calm moments (talking, setup, quiet): a locked-off tripod or a slow push-in. Tension rising (an argument starts, a cold look): "subtle handheld, small natural shake". Action or shock (a slap, a glass smashing, storming out, a fall, the betrayal revealed): "handheld, natural shake, the operator follows the action", with a whip pan or crash zoom on the hit, like a documentary. The payoff reveal (her transformation walk-in): smooth again, a slow dolly or orbit, so the stillness after the shake feels powerful. Never write just "shaky".
 - **Her body.** The lead starts FAT (double chin, belly) and it shows in medium and full shots. After, she is THIN and stunning: about 125 pounds, US size 2 to 4, glamorous. Never average or soft. Say it in every take she is in.
 - **Listeners stay alive.** Every beat says what the person not talking does.
 - **An outfit line for each person at every location.** Clothes bleed between places otherwise.
@@ -35,6 +36,7 @@ For a soap take also:
 - **REFERENCES**: places say what to keep and the light. People say "the large portrait is the face", their body and their outfit for this location. End with "the blank oval on the standing figure is never drawn".
 - **CRITICAL**: C1 gives the shot lengths in order; every cut changes the angle and framing, and two neighbouring shots never share an angle. Every person gets a body and size line. All lines are listed once, in order.
 - **SHOT ACTION**: who looks at whom while speaking and listening. The line goes in its shot as `NAME (how they say it, eyes on X): "line"`. The last word ends half a second before the take does.
+- **SHOT CAMERA and STYLE S2**: each shot's CAMERA line says handheld or locked for that moment's energy, and S2 names which shots are handheld, e.g. "shots 1-2 locked tripod; shot 3 subtle handheld; shots 4-5 handheld, the operator follows the action, whip pan on the slap; shot 6 smooth slow dolly."
 - **STYLE S6** is the acting task for each person: wants, because, against, plays it as. Nobody plays to the camera; nobody looks into the lens (except in the CTA).
 - **AUDIO**: accent, age and texture for each voice. "Each voice stays the same voice for the whole video. Lip sync is exact. No music, score or drone. No narration." (Leave out "no narration" when the take has a voice-over.)
 - **CONSTRAINTS**: "Two hands with five fingers each. No subtitles, no captions, no on-screen text, no logos, no watermark."

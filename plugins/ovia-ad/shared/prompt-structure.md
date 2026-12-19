@@ -42,7 +42,7 @@ The header is `SHOT n — <cut to / opening on> <shot size>, <who> in frame`. Th
 ## STYLE
 Numbered S1, S2 and on:
 - **S1 Look:** live-action soap opera (real skin with pores, shallow depth of field, cinema camera) or Pixar (stylised subsurface skin, big expressive eyes, real cloth weight, global-illumination bounce, big readable acting).
-- **S2 Camera style:** soap: motivated moves only, otherwise locked. Pixar: smooth, fluid, mood-led, every move eased. Every shot has its own angle and height (never the same angle twice in a row). People are pinned on a third line, and a named thing balances the other side.
+- **S2 Camera style:** soap: the camera follows the energy, and this line names which shots are handheld. Calm = locked tripod or slow push-in. Tension = "subtle handheld, small natural shake". Action or shock = "handheld, natural shake, the operator follows the action", whip pan or crash zoom on the hit. Payoff reveal = smooth slow dolly or orbit. Never just "shaky". Pixar: smooth, fluid, mood-led, every move eased. Every shot has its own angle and height (never the same angle twice in a row). People are pinned on a third line, and a named thing balances the other side.
 - **S3 Light:** one key source and one fill for the whole clip, and they hold on every cut.
 - **S4 Colour 70/20/10:** "70% <main tone>, 20% <shadows / secondary>, 10% <named accents>". Put the pink cup in the accents when it is in the clip.
 - **S5 Air:** a named breeze or movement that runs to the last frame. Spray, dust or smoke only where a cause is named.
