@@ -41,7 +41,7 @@ Type `/ovia-ad:run` in a chat and leave that chat open. It listens to your page:
 4. **Videos:** edited versions are exported at 1080x1920 (the raw clips stay 720x1280). Soap and Pixar ads are made on HappyWan Prime, UGC, talking-head and hybrid ads on Muse 2. If Muse 2 fails, you get a message to send to Anre. Watch every clip. Write, speak or add a picture of what is wrong, then press Fix. Several notes are fixed at the same time, not one after another. The chat shows the cost and waits for your yes. You can also pick an earlier version, or ask for one bonus clip.
 5. **Delivered:** download the files and edit them.
 6. **Final edits:** add your finished videos.
-7. **Ready to launch:** only on batches you edit. It asks you once more, then Claude names your videos, uploads them to Frame.io in your Chrome, checks they are really there and sets that one batch to Ready For Launch in Asana. **The ads then go live by themselves and spend real money**, so watch every video first. You need to be signed in to Frame.io.
+7. **Ready to launch:** only on batches you edit. It asks you once more, then Claude names your videos, uploads them to Frame.io in your Chrome, checks they are really there and sets that one batch in Asana: Ready For Launch when it is your own script, Pending Review when a strategist wrote it. **After Ready For Launch the ads go live by themselves and spend real money**, so watch every video first. You need to be signed in to Frame.io.
 
 **Learnings:** add a rule any time. Claude reads them before every script and every clip.
 
