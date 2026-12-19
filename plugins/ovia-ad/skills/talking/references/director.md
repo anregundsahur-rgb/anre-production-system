@@ -15,7 +15,7 @@ The script imitates one real ad. Study that ad first (`ads show ID`, or the vide
 - 3.3 to 3.5 words a second. Seconds of a take = words / 3.3, rounded up, plus 1 at most. A short line in a long take makes pauses.
 - The lines stand in the prompt as ONE running paragraph, not a line for each beat.
 - Talking on the first frame, stops on the last word. No pause, no "beat", no held look.
-- Up to 45 seconds a take, split at the end of a thought. No HARD CUT and no JUMP CUT in a take: `check` refuses them.
+- Up to 30 seconds a take (Muse 2's longest), split at the end of a thought. No HARD CUT and no JUMP CUT in a take: `check` refuses them.
 
 ## Person, room, light
 - A real person, not a model: hair not styled today, hardly any make-up, pores, loose everyday clothes. One outfit for the whole ad. After the product she is thin and good-looking, but never posed.

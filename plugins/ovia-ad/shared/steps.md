@@ -28,7 +28,7 @@ Show the editor a short version: one line per take (what we see, who, how many s
 **4. Cast.** After their yes: `approve BATCH script`, then `cast BATCH` (a hybrid or a narrated Pixar ad: `voice BATCH` first, see its director file). Look at every image yourself, then show them all to the editor with the name above each one.
 **STOP. Ask: "Is the cast good to go? After this I render, about N credits."**
 
-**5. Render.** After their yes: `approve BATCH cast`, then `render BATCH`. Every take is made at the same time, one time.
+**5. Render.** After their yes: `approve BATCH cast`, then `render BATCH`. Every take is made at the same time, one time. The model follows the format: soap and Pixar on HappyWan Prime (about 47 credits a second, up to 45 s a take); UGC, talking head and hybrid on Muse 2 (about 6 credits a second, 4 to 30 s a take). A talk-to-camera CTA inside a soap or Pixar ad gets `"cta": true` in batch.json so it goes on Muse 2 too. If Muse 2 fails, the take stops with a message to send to Anre: send it, and never move the take to another model yourself.
 
 **6. Deliver.** `join BATCH`. Send the body and each hook as separate files, each with its own label above it ("Body", "Hook 1"). Start with what it cost (`credits BATCH`). Say plainly that nobody has watched the takes yet; the editor is the reviewer.
 Then Asana, only for a batch that is a task assigned to this person: if its Status is Ready To Be Edited, set it to In Progress (they are editing now), read it back, and run `desk.py asana BATCH "In Progress"`. Any other status: change nothing. No Asana connector here: skip it.

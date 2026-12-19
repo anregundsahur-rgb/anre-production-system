@@ -8,7 +8,7 @@ If a phone clip looks lit, posed or cinematic, it looks like a soap and it is wr
 ## Pace, measured from a finished team edit
 - 89 pictures in 114 seconds: about 1.1 seconds each, most between 0.8 and 1.9. Animation and before/after stay about 2 seconds.
 - A new picture for each short phrase; 2 or 3 for a key line. About 3 of every 100 pictures were animation; use more only when more lines explain the body.
-- Clips are made 3 seconds long and the editor keeps the best second. One 3-second clip is about 141 credits and its start picture about 20, so plan 60 to 80 clips, hooks included. The editor can use two moments of a good clip.
+- Clips are made 4 seconds long (Muse 2's shortest) and the editor keeps the best second. One clip is about 24 credits and its start picture about 20, so plan 60 to 80 clips, hooks included. The editor can use two moments of a good clip.
 
 ## The narrator
 1. Their words go in `prompts/VO_BODY.txt` and one file per hook, plain text, numbers written the way they are said.

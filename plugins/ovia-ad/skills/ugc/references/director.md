@@ -3,7 +3,7 @@
 One believable person filming themselves on a phone. Three things make it fail: it sounds like an advert, the person looks waxy or changes face, or the room looks staged. The writer's words stay unchanged.
 
 ## 1. Cut the script into takes
-- One take = one long video of up to 45 seconds and about 110 words, with **jump cuts inside**. People speak about 2.5 words a second here.
+- One take = one long video of up to 30 seconds (Muse 2's longest) and about 75 words, with **jump cuts inside**. A longer part is two takes. People speak about 2.5 words a second here.
 - A longer script becomes 2 or 3 takes, split at a natural break (before "It's called Ovia").
 - Each hook is its own take, 3 to 15 seconds.
 - Add one take of the pink drink being made in the same room, from her own eyes, about 5 seconds: pink powder, ice water, lid, green straw.

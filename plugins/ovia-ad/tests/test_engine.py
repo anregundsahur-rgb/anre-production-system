@@ -151,6 +151,19 @@ class T(unittest.TestCase):
         for k in ("H1", "LT1"): (s.d / "prompts" / f"{k}.txt").write_text('Image1 is a room. She holds her own phone.\n(0-1s): DANA (hurt): "You left."\nJUMP CUT at 1s - (1-2s): DANA (sure): "I quit."')
         s.assertEqual(s.run_("check", s.b), 0, s.out); s.assertIn("draws a phone", s.out); s.assertIn("Link below", s.out); s.assertNotIn('"You left', s.out)
         (s.d / "prompts" / "LT1.txt").write_text('Image1\nJUMP CUT at 9s - (9-10s): DANA (sure): "I quit."'); s.assertEqual(s.run_("check", s.b), 1); s.assertIn("cut times", s.out)
+    def test_ugc_renders_on_muse_soap_on_happywan(s):
+        s.cfg["format"] = "ugc"; s.cfg["takes"][0]["seconds"] = 6; s.save(); s.ready()
+        s.assertEqual(s.run_("render", s.b), 0, s.out); m = sorted((j["model"], j["input"]["duration"]) for j in s.k.jobs)
+        s.assertEqual(m, [("muse/video-2-0", 4), ("muse/video-2-0", 6)]); i = s.k.jobs[0]["input"]
+        s.assertEqual((i["ratio"], i["resolution"]), ("9:16", "720p")); s.assertIn("reference_images", i); s.assertIn("@Image1", i["prompt"])
+    def test_cta_in_a_soap_batch_goes_on_muse(s):
+        s.cfg["takes"][1]["cta"] = True; s.save(); s.ready(); s.run_("render", s.b)
+        s.assertEqual(sorted(j["model"] for j in s.k.jobs), ["happywan/video-prime", "muse/video-2-0"])
+    def test_muse_failure_says_message_anre_and_never_falls_back(s):
+        s.cfg["format"] = "ugc"; s.save(); s.ready(); s.k.mode = "fail"; s.run_("render", s.b)
+        s.assertIn("Message Anre", s.out); s.assertNotIn("happywan", json.dumps(s.k.jobs)); s.assertEqual(len(s.k.jobs), 2)
+        s.k.mode = "broke"; s.k.jobs.clear(); s.run_("fix", s.b, "H1", "--note", "again")
+        s.assertIn("Message Anre", s.out); s.assertEqual(s.k.jobs, [])
     def test_each_ad_has_its_own_cap_in_the_guard(s):
         s.ready(); seen = []; guard.charge = lambda m, i: seen.append(guard.batch_of())
         try: s.run_("render", s.b); s.assertEqual(seen, [s.b, s.b])

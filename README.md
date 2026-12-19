@@ -38,7 +38,7 @@ Type `/ovia-ad:run` in a chat and leave that chat open. It listens to your page:
 1. **Ovia scripts:** open a batch and press Read the script. The strategist's words are never changed.
 2. Own pictures of a person or a place? Add them under Characters.
 3. Check the type and press **Start**. The batch gets its own chat. Say yes twice there: to the director's script, then to the characters.
-4. **Videos:** watch every clip. Write, speak or add a picture of what is wrong, then press Fix. Several notes are fixed at the same time, not one after another. The chat shows the cost and waits for your yes. You can also pick an earlier version, or ask for one bonus clip.
+4. **Videos:** soap and Pixar ads are made on HappyWan Prime, UGC, talking-head and hybrid ads on Muse 2. If Muse 2 fails, you get a message to send to Anre. Watch every clip. Write, speak or add a picture of what is wrong, then press Fix. Several notes are fixed at the same time, not one after another. The chat shows the cost and waits for your yes. You can also pick an earlier version, or ask for one bonus clip.
 5. **Delivered:** download the files and edit them.
 6. **Final edits:** add your finished videos.
 7. **Ready to launch:** only on batches you edit. It asks you once more, then Claude names your videos, uploads them to Frame.io in your Chrome, checks they are really there and sets that one batch to Ready For Launch in Asana. **The ads then go live by themselves and spend real money**, so watch every video first. You need to be signed in to Frame.io.

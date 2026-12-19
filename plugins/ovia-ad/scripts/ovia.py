@@ -26,6 +26,12 @@ VIDEO, IMAGE, SPEECH = "happywan/video-prime", "nano-banana-2-1", "elevenlabs/te
 VOICES = {"Brian": "nPczCjzI2devNBz1zQrb", "Matilda": "XrExE9yKIg1WjnnlVkGX", "Jessica": "cgSgspJ2msm6clMCkdW9", "Sarah": "EXAVITQu4vr4xnSDxMaL", "Laura": "FGY2WhTYpPnrIDTdsKH5"}
 FORMATS, PIXAR_STYLES = ("soap", "pixar", "ugc", "talking", "hybrid"), ("acted", "narrated", "song")
 RATE = 47                 # Kie credits per second of 720P video, measured 2026-12-15
+# Video model by format (team rule 2026-12-19): Pixar and soap opera on HappyWan Prime; UGC, talking head, hybrid and every CTA on Muse 2.
+MUSE, MUSE_RATE, MUSE_MAX, MUSE_MIN = "muse/video-2-0", 6, 30, 4
+MUSE_FORMATS = ("ugc", "talking", "hybrid")
+MUSE_FAIL = ("Muse 2 on Kie could not make this clip ({why}). Nothing was made on another model. "
+             "Message Anre with the batch, the take and this message; do not switch the model yourself.")
+def on_muse(fmt, item): return fmt in MUSE_FORMATS or bool(item.get("cta"))
 STILL = 20                # Kie credits per image, rough
 SPEECH_CHARS = 4500       # longest text for one narration file; counted as STILL credits per 1,000 letters, rough
 BATCH_CAP, TOTAL_CAP = 22000, 500000   # 22,000 credits = $100
@@ -204,8 +210,8 @@ def spoken(text):
     """Quoted text right after 'NAME (how): ' is spoken. Quotes anywhere else (a cut name, a pronunciation note) are not."""
     return [m.group(2) for m in re.finditer(r"(\([^()\"“]*\)|[A-Z][A-Z'. ]+)\s*:\s*[\"“]([^\"”]+)[\"”]", text)]
 
-def price(kind, item, text=""):
-    if kind == "take": return item["seconds"] * RATE
+def price(kind, item, text="", fmt=""):
+    if kind == "take": return max(item["seconds"], MUSE_MIN) * MUSE_RATE if on_muse(fmt, item) else item["seconds"] * RATE
     return STILL * -(-max(1, len(text)) // 1000) if kind == "voice" else STILL
 
 def sentences(script):
@@ -229,6 +235,8 @@ def checks(batch):
     for t in b["takes"]:
         k, sec = t["key"], t.get("seconds", 0)
         if not isinstance(sec, int) or not 2 <= sec <= MAX_SEC: bad.append(f"{k}: seconds must be a whole number from 2 to {MAX_SEC}."); continue
+        if on_muse(fmt, t) and sec > MUSE_MAX: bad.append(f"{k}: a Muse 2 take is at most {MUSE_MAX} seconds. Split it into two takes."); continue
+        if on_muse(fmt, t) and sec < MUSE_MIN: warn.append(f"{k}: Muse 2 makes at least {MUSE_MIN} s, so this take is made {MUSE_MIN} s long and costs {MUSE_MIN * MUSE_RATE} credits.")
         try: p = prompt_text(batch, t)
         except OSError: bad.append(f"{k}: prompts/{k}.txt is missing."); continue
         shown.append(p); refs = t.get("refs", [])
@@ -288,7 +296,7 @@ def checks(batch):
     for x in sorted(keys - set(used) - {t["key"] for t in b["takes"] if t.get("bonus")}): warn.append(f"{x} is not in the body or any hook.")
     if not b["body"]: bad.append("batch.json has no body order.")
     c = db(); cap = cap_of(c, batch)
-    todo = sum(t["seconds"] * RATE for t in b["takes"] if isinstance(t.get("seconds"), int) and not latest(c, batch, "take", t["key"])) + sum(STILL for i in b["cast"] if not latest(c, batch, "cast", i["key"])) + sum(voice_price(batch, v) for v in b["narration"] if not latest(c, batch, "voice", v["key"]))
+    todo = sum(price("take", t, "", b["format"]) for t in b["takes"] if isinstance(t.get("seconds"), int) and not latest(c, batch, "take", t["key"])) + sum(STILL for i in b["cast"] if not latest(c, batch, "cast", i["key"])) + sum(voice_price(batch, v) for v in b["narration"] if not latest(c, batch, "voice", v["key"]))
     need = spent(c, batch) + todo; c.close()
     if todo and need > cap: bad.append(f"over budget: the whole plan needs about {need:,} Kie credits, the limit is {cap:,}. Shorten it by about {-(-(need - cap) // RATE)} seconds.")
     for x in b["body"] + [x for v in b["hooks"].values() for x in v]:
@@ -312,14 +320,19 @@ def make(batch, kind, item, ver, note=""):
         if row: task = row["task"]
         else:
             text = prompt_text(batch, item)
-            if video: inp = {"prompt": text, "reference_task_type": "reference", "resolution": "720P", "aspect_ratio": "9:16", "duration": item["seconds"], "audio": True}
+            muse = video and on_muse(load(batch)["format"], item)
+            if muse: inp = {"prompt": re.sub(r"(?<![@\w])(Image|Audio|Video)(\d+)", r"@\1\2", text), "duration": max(item["seconds"], MUSE_MIN), "ratio": "9:16", "resolution": "720p"}
+            elif video: inp = {"prompt": text, "reference_task_type": "reference", "resolution": "720P", "aspect_ratio": "9:16", "duration": item["seconds"], "audio": True}
             elif voice: inp = {"text": text, "voice": VOICES[item.get("voice", "Brian")], "stability": 0.4, "similarity_boost": 0.75, "style": 0.3, "speed": item.get("speed", 1.0)}
             else: inp = {"prompt": text, "aspect_ratio": item.get("aspect", "16:9"), "resolution": "2K"}
-            reserve(batch, kind, key, ver, price(kind, item, text), str(out), note)
+            reserve(batch, kind, key, ver, price(kind, item, text, load(batch)["format"]), str(out), note)
             try:
                 urls = [upload(ref_path(batch, r)) for r in item.get("refs", [])]
-                if urls: inp["reference_image_urls" if video else "image_input"] = urls
-                task = create(batch, VIDEO if video else SPEECH if voice else IMAGE, inp)
+                if urls: inp["reference_images" if muse else "reference_image_urls" if video else "image_input"] = urls
+                try: task = create(batch, MUSE if muse else VIDEO if video else SPEECH if voice else IMAGE, inp)
+                except Refused as e:
+                    if muse: raise Refused(MUSE_FAIL.format(why=str(e)[:160]))
+                    raise
             except Unsure as e:
                 mark(batch, kind, key, ver, state="unsure", err=str(e)); return key, "unsure", f"{e}. Not sent again. Look in your Kie log."
             except BaseException:      # not accepted, so nothing was charged: free the credits and the one generation
@@ -327,7 +340,9 @@ def make(batch, kind, item, ver, note=""):
             mark(batch, kind, key, ver, state="rendering", task=task)
             print(f"  sent {key}", flush=True)
         try: url = poll(task, 15 if video else 6)
-        except Refused as e: mark(batch, kind, key, ver, state="failed", err=str(e)); return key, "failed", str(e)
+        except Refused as e:
+            if video and on_muse(load(batch)["format"], item): e = Refused(MUSE_FAIL.format(why=str(e)[:160]))
+            mark(batch, kind, key, ver, state="failed", err=str(e)); return key, "failed", str(e)
         if kind == "cast" and out.exists():
             old = where / "old"; old.mkdir(exist_ok=True); shutil.copy2(out, old / f"{key}_before_v{ver}.png")
         download(url, out); mark(batch, kind, key, ver, state="done", err=None); c = db(); c.execute("DELETE FROM picks WHERE batch=? AND kind=? AND key=?", (batch, kind, key)); c.close()      # a new one counts until they choose again
@@ -382,7 +397,7 @@ def c_check(a):
     for x in bad: print("FIX  ", x)
     for x in warn: print("look ", x)
     sec = sum(t.get("seconds", 0) for t in b["takes"] if isinstance(t.get("seconds"), int))
-    print(f"{len(b['takes'])} takes, {sec} s, about {sec * RATE + len(b['cast']) * STILL + sum(voice_price(a.batch, v) for v in b['narration']):,} Kie credits in all (cap {BATCH_CAP:,}, $100)")
+    print(f"{len(b['takes'])} takes, {sec} s, about {sum(price('take', t, '', b['format']) for t in b['takes'] if isinstance(t.get('seconds'), int)) + len(b['cast']) * STILL + sum(voice_price(a.batch, v) for v in b['narration']):,} Kie credits in all (cap {BATCH_CAP:,}, $100)")
     print("READY" if not bad else f"{len(bad)} to fix"); return 1 if bad else 0
 
 def c_approve(a):
@@ -581,7 +596,7 @@ def c_notes(a):
     rows = c.execute("SELECT * FROM notes WHERE batch=? AND done=0 ORDER BY id", (a.batch,)).fetchall(); c.close(); total = 0
     item = {i["key"]: ("take", i) for i in b["takes"]}; item.update({i["key"]: ("cast", i) for i in b["cast"]}); item.update({i["key"]: ("voice", i) for i in b["narration"]})
     for r in rows: print(f"  {r['id']}  {r['key']}: {r['text']}"); [print("        picture with this note (look at it):", HOME / "uploads" / a.batch / "note" / x) for x in (r["images"] or "").split("|") if x]
-    for k in {r["key"] for r in rows} & set(item): total += voice_price(a.batch, item[k][1]) if item[k][0] == "voice" else price(*item[k])
+    for k in {r["key"] for r in rows} & set(item): total += voice_price(a.batch, item[k][1]) if item[k][0] == "voice" else price(*item[k], "", b["format"])
     print(f"{len(rows)} open notes" + (f", about {total:,} Kie credits (${total / BATCH_CAP * 100:,.2f}) to redo those items once" if total else ""))
 
 def c_credits(a):
