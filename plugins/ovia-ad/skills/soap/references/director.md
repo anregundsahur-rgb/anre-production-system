@@ -28,23 +28,15 @@ The script says what happens. The director's script says exactly how it is filme
 ## 4. The product, the wording and the files
 Read `shared/product-and-files.md`.
 
-## 5. The take prompt: these blocks, in this order
-Model to follow: `example-long-take.txt`, a take locked as the team standard.
+## 5. The take prompt: the base structure
+Follow `${CLAUDE_PLUGIN_ROOT}/shared/prompt-structure.md`, block by block: REFERENCES, CRITICAL, SCENE, FORMAT, a SHOT block per shot (START, ACTION, OPTICS, CAMERA, LIGHT, END), STYLE, LOCATION, AUDIO, CONSTRAINTS. `example-long-take.txt` still shows how we word the people, voices and lines, but its block order is replaced by this one.
 
-1. **Sound**: who is heard, the action sounds, the room. "No music of any kind."
-2. **Format**: "Vertical 9:16 live-action TV soap opera scene, 45 seconds, filmed on a cinema camera, N locations: A (0-7s), B (7-15s). N hard cuts inside this one video, exactly at the seconds stated; every cut changes the camera angle and framing; two neighbouring shots never share an angle."
-   Right after it, one **SHOTS** line: each shot's seconds, in order ("SHOTS: 1) 0-3.6 s, 2) 3.6-8.4 s, 3) 8.4-11.4 s, 4) 11.4-15 s").
-3. **Reference media**: "N images, zero audio, zero video." Then `Image1 is ...` to `ImageN is ...`, in the same order as `refs`. Places: what to keep, the light, its seconds. People: "the large portrait is the face", body, outfit per location. End with "the blank oval on the standing figure is never drawn".
-4. **Characters**: one line each, who they are in this scene.
-5. **Voices**: accent, age, texture per person. "Each voice stays the same voice for the whole video."
-6. **Acting task** per person: SCENE / MOTIVE / GOAL / OBSTACLE / TACTIC.
-7. "Every face shot says where the eyes look; nobody looks into the lens." (Not in the CTA.)
-8. **FIRST FRAME**: exactly what the first frame shows.
-9. **Beats**: `(0-1s): ...`, then `HARD CUT at 1s - (1-3s): ...`. Shot size, angle, who is in frame, what they do, then `NAME (how they say it): "line"`. The last word ends half a second before the take does.
-   In each beat also write: where the shot starts and where it ends; the framing with the view angle and the head on the top third line ("medium close, eye level, her head on the top third line"); and one **LIGHT** line (source, direction, quality: "low sun behind her, rim on her hair, soft bounce on faces").
-10. **Order**: "Each line is spoken once, by the person named, in this order. No line is repeated, added or left out. Lips move only while their own line is spoken."
-11. **Style**: real live-action American TV soap opera, natural colour, true skin with pores, shallow depth of field. "Two hands with five fingers each. No subtitles, no captions, no on-screen text, no logos, no watermark."
-   Add one **COLOUR** line for the whole take in the 70/20/10 form ("70% warm late-afternoon gold, 20% deep teal shadows, 10% accents: the pink cup and her red scarf") and one **WORLD** line: what keeps moving behind the people the whole time, also while they talk ("people pass behind, steam off the coffee, leaves shift in the light").
-12. **Audio**: only the lines, breaths and named sounds. "Lip sync is exact. No music, score or drone. No narration." (Leave out "no narration" when the take has a voice-over.)
+For a soap take also:
+- **REFERENCES**: places say what to keep and the light. People say "the large portrait is the face", their body and their outfit for this location. End with "the blank oval on the standing figure is never drawn".
+- **CRITICAL**: C1 gives the shot lengths in order; every cut changes the angle and framing, and two neighbouring shots never share an angle. Every person gets a body and size line. All lines are listed once, in order.
+- **SHOT ACTION**: who looks at whom while speaking and listening. The line goes in its shot as `NAME (how they say it, eyes on X): "line"`. The last word ends half a second before the take does.
+- **STYLE S6** is the acting task for each person: wants, because, against, plays it as. Nobody plays to the camera; nobody looks into the lens (except in the CTA).
+- **AUDIO**: accent, age and texture for each voice. "Each voice stays the same voice for the whole video. Lip sync is exact. No music, score or drone. No narration." (Leave out "no narration" when the take has a voice-over.)
+- **CONSTRAINTS**: "Two hands with five fingers each. No subtitles, no captions, no on-screen text, no logos, no watermark."
 
-**Keep it short.** Each of these is one line. Every character keeps their body and size words in every take; a name or tag alone lets a heavy lead come out thinner. Keep the eyelines and the acting task. Longer prompts did not give better lines or eyelines in our test.
+The prompt can be long: a 15-second take with four shots runs about 8,000 to 13,000 characters.

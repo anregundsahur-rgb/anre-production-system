@@ -17,6 +17,7 @@ Engine: `${CLAUDE_PLUGIN_ROOT}/scripts/ovia.py`
 **Read for the director's script:**
 - `${CLAUDE_PLUGIN_ROOT}/shared/product-and-files.md`
 - `${CLAUDE_PLUGIN_ROOT}/skills/pixar/references/director.md`
+- `${CLAUDE_PLUGIN_ROOT}/shared/prompt-structure.md` (the block order of every clip prompt)
 - `${CLAUDE_PLUGIN_ROOT}/skills/pixar/references/example-acted.txt` for acted scenes, `${CLAUDE_PLUGIN_ROOT}/skills/pixar/references/example-silent.txt` for songs and narration
 - `${CLAUDE_PLUGIN_ROOT}/skills/pixar/references/cast.md`
 

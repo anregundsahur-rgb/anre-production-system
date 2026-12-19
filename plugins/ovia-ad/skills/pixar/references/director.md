@@ -44,19 +44,17 @@ A character may still talk on camera in a narrated ad; then that line is acted, 
 
 **Song.** The music is made separately. Never ask for the song. Every clip is silent: 2 or 3 shots for each sung phrase that act the words out literally. Put the sung lines of that clip in its SCENE line inside single quotes, word for word, so the check can see that no line was forgotten.
 
-## 6. The clip prompt: these blocks, in this order
-1. "A scene from a premium 3D animated feature film. 15 seconds, 6 shots with hard cuts between them. Vertical 9:16."
-   Right after it, one **SHOTS** line: each shot's seconds, in order ("SHOTS: 1) 0-2.5 s, 2) 2.5-5 s ...").
-2. **REFERENCES**: `Image1 is ...` to `ImageN is ...`, in the same order as `refs`. Place: "keep its layout, materials and light; it has no people in it". Person: who, body, clothes, "its large portrait is the only face; the blank-faced figures show the body, hair and clothes; the grey studio of the sheet never appears".
-3. **SCENE**: what happens and the feeling.
-4. **CHARACTERS**: how each one behaves here.
-5. **LOOK** and **ANIMATION**: copy both blocks from the example as they are.
-6. **CAMERA** and **LIGHT**. LIGHT includes one **COLOUR** line in the 70/20/10 form ("70% warm golden hour, 20% soft violet shadows, 10% accents: the pink cup and her yellow dress"). Then one **WORLD** line: what keeps moving behind the characters the whole clip, also while they talk (birds, leaves, people passing, light shifting).
-7. **The shots**: `0.0s to 2.5s, SHOT 1: ...` then `2.5s: hard cut.` Each: who, where, the action, then `Camera: lens, height, move.`
-   Each shot also says where it starts and ends, the framing with the view angle and the head on the top third line, and its own `Light:` line (source, direction, quality).
-8. **SOUND**: the named sounds. Silent clip: "Nobody speaks, sings or talks aloud; mouths stay closed. No music, no voice-over."
-9. **PHYSICS**: real weight, two hands with five fingers each, every prop stays one object.
-10. **RULES**: "Everyone is fully dressed. No subtitles, no captions, no on-screen text, no numbers, no logos, no watermark." When the product is shown, the only writing is its real print.
+## 6. The clip prompt: the base structure
+Follow `${CLAUDE_PLUGIN_ROOT}/shared/prompt-structure.md`, block by block: REFERENCES, CRITICAL, SCENE, FORMAT, a SHOT block per shot (START, ACTION, OPTICS, CAMERA, LIGHT, END), STYLE, LOCATION, AUDIO, CONSTRAINTS. The two examples still show our look and animation wording; copy those into STYLE S1. Their block order is replaced by this one.
+
+For a Pixar clip also:
+- **SCENE** opens with "A scene from a premium 3D animated feature film."
+- **REFERENCES**: the place "keeps its layout, materials and light; it has no people in it". A person: "its large portrait is the only face; the blank-faced figures show the body, hair and clothes; the grey studio of the sheet never appears".
+- **CRITICAL**: C1 gives the shot lengths in order (a new shot about every 2 to 2.5 seconds). Every character gets a body and size line, written big and exaggerated where the story needs it.
+- **SHOT**: one clear, exaggerated action per shot that acts the line out. In ACTION, the eyelines, and any spoken line as `NAME (how, eyes on X): "line"`. In CAMERA, the lens, the height and one smooth move.
+- **STYLE**: camera smooth, fluid and mood-led; big readable acting; nobody plays to the camera.
+- **AUDIO** for a silent song or narration clip: "Nobody speaks, sings or talks aloud; mouths stay closed. No music, no voice-over."
+- **CONSTRAINTS**: "Everyone is fully dressed. No subtitles, no captions, no on-screen text, no numbers, no logos, no watermark." When the product is shown, the only writing is its real print. Real weight; every prop stays one object.
 
 ## 7. CTA
 She talks to the viewer, framed like a phone video, not cinema. Write "the picture is what her front camera sees; only her arm reaches toward the lens and leaves through the bottom corner". Never write that she holds her phone: it gets drawn into the picture. Name the pink drink in her hand in every shot, or it disappears.
